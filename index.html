@@ -6,75 +6,92 @@
 <title>Course Similarity Graph</title>
 <style>
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:system-ui,-apple-system,sans-serif;background:#fff;color:#1a1a1a}
-@media(prefers-color-scheme:dark){body{background:#1a1a1a;color:#d0cec4}}
+body{font-family:system-ui,-apple-system,sans-serif;background:#fff;color:#1a1a1a;transition:background .2s,color .2s}
+body.dark{background:#1a1a1a;color:#d0cec4}
 #app{max-width:1100px;margin:0 auto;padding:16px}
-h1{font-size:16px;font-weight:500;margin-bottom:4px;color:#1a1a1a}
-@media(prefers-color-scheme:dark){h1{color:#d0cec4}}
+.title-row{display:flex;align-items:baseline;justify-content:space-between;margin-bottom:4px}
+h1{font-size:16px;font-weight:500;color:#1a1a1a}
+body.dark h1{color:#d0cec4}
 .sub{font-size:12px;color:#888;margin-bottom:12px}
 #cg-wrap{position:relative;width:100%;border:0.5px solid rgba(0,0,0,0.1);border-radius:8px;overflow:hidden}
-@media(prefers-color-scheme:dark){#cg-wrap{border-color:rgba(255,255,255,0.08)}}
+body.dark #cg-wrap{border-color:rgba(255,255,255,0.08)}
 #cg{width:100%;display:block;cursor:default}
 #ct{position:absolute;display:none;background:#fff;border:0.5px solid rgba(0,0,0,0.2);border-radius:8px;padding:10px 12px;font-size:12px;max-width:260px;pointer-events:none;z-index:20;line-height:1.5;color:#1a1a1a}
-@media(prefers-color-scheme:dark){#ct{background:#242424;border-color:rgba(255,255,255,0.15);color:#d0cec4}}
+body.dark #ct{background:#242424;border-color:rgba(255,255,255,0.15);color:#d0cec4}
 .ct-title{font-weight:500;font-size:13px;margin-bottom:3px}
 .ct-sub{color:#888;font-size:11px}
 .ct-row{display:flex;gap:8px;align-items:center;margin-top:5px}
 .ct-bar{height:4px;background:rgba(0,0,0,0.08);border-radius:2px;flex:1;overflow:hidden}
-@media(prefers-color-scheme:dark){.ct-bar{background:rgba(255,255,255,0.1)}}
+body.dark .ct-bar{background:rgba(255,255,255,0.1)}
 .ct-fill{height:100%;border-radius:2px}
 .ct-sep{border-top:0.5px solid rgba(0,0,0,0.1);margin-top:6px;padding-top:6px}
-@media(prefers-color-scheme:dark){.ct-sep{border-color:rgba(255,255,255,0.1)}}
+body.dark .ct-sep{border-color:rgba(255,255,255,0.1)}
 .ct-c{font-size:10px;color:#888;margin-top:2px}
 .ct-tag{display:inline-block;font-size:9px;padding:1px 5px;border-radius:3px;margin-right:3px;margin-top:3px;font-weight:600;letter-spacing:0.03em}
 #cg-controls{display:flex;flex-wrap:wrap;gap:10px 20px;padding:10px 14px 12px;border-top:0.5px solid rgba(0,0,0,0.08);align-items:center}
-@media(prefers-color-scheme:dark){#cg-controls{border-color:rgba(255,255,255,0.08)}}
+body.dark #cg-controls{border-color:rgba(255,255,255,0.08)}
 .ctrl-group{display:flex;flex-direction:column;gap:5px;flex:1;min-width:200px}
 .ctrl-label{font-size:11px;color:#888;display:flex;justify-content:space-between;align-items:center}
 .ctrl-label span{font-weight:500;color:#1a1a1a}
-@media(prefers-color-scheme:dark){.ctrl-label span{color:#d0cec4}}
+body.dark .ctrl-label span{color:#d0cec4}
 #cg-meta{padding:6px 14px;font-size:11px;color:#888;border-top:0.5px solid rgba(0,0,0,0.08);display:flex;gap:16px;align-items:center;flex-wrap:wrap}
-@media(prefers-color-scheme:dark){#cg-meta{border-color:rgba(255,255,255,0.08)}}
+body.dark #cg-meta{border-color:rgba(255,255,255,0.08)}
 #cg-leg{display:flex;flex-wrap:wrap;gap:8px 10px;padding:10px 14px 12px;border-top:0.5px solid rgba(0,0,0,0.08);align-items:flex-start}
-@media(prefers-color-scheme:dark){#cg-leg{border-color:rgba(255,255,255,0.08)}}
+body.dark #cg-leg{border-color:rgba(255,255,255,0.08)}
 .major-btn{display:flex;flex-direction:column;gap:4px;padding:7px 12px;border-radius:8px;cursor:pointer;border:1.5px solid transparent;transition:all .15s;user-select:none;background:rgba(0,0,0,0.03);min-width:90px}
-@media(prefers-color-scheme:dark){.major-btn{background:rgba(255,255,255,0.05)}}
+body.dark .major-btn{background:rgba(255,255,255,0.05)}
 .major-btn:hover{border-color:rgba(0,0,0,0.2)}
-@media(prefers-color-scheme:dark){.major-btn:hover{border-color:rgba(255,255,255,0.2)}}
+body.dark .major-btn:hover{border-color:rgba(255,255,255,0.2)}
 .major-btn.active{border-color:rgba(0,0,0,0.45);background:rgba(0,0,0,0.06)}
-@media(prefers-color-scheme:dark){.major-btn.active{border-color:rgba(255,255,255,0.45);background:rgba(255,255,255,0.09)}}
+body.dark .major-btn.active{border-color:rgba(255,255,255,0.45);background:rgba(255,255,255,0.09)}
 .major-name{font-size:12px;font-weight:600;color:#1a1a1a}
-@media(prefers-color-scheme:dark){.major-name{color:#d0cec4}}
+body.dark .major-name{color:#d0cec4}
 .clear-btn{font-size:11px;color:#888;cursor:pointer;padding:2px 8px;border:0.5px solid rgba(0,0,0,0.2);border-radius:4px;background:none;line-height:1.6;margin-left:auto}
-@media(prefers-color-scheme:dark){.clear-btn{border-color:rgba(255,255,255,0.15)}}
+body.dark .clear-btn{border-color:rgba(255,255,255,0.15)}
 .clear-btn:hover{background:rgba(0,0,0,0.04)}
-@media(prefers-color-scheme:dark){.clear-btn:hover{background:rgba(255,255,255,0.06)}}
+body.dark .clear-btn:hover{background:rgba(255,255,255,0.06)}
 input[type=range]{width:100%;accent-color:#378ADD}
 .ct-name{font-size:11px;color:#888;margin-bottom:3px;font-style:italic}
 .ct-peer{font-size:10px;font-family:monospace}
 .ct-peername{font-size:10px;color:#888;font-style:italic;margin-top:1px;padding-left:2px}
 #profile-panel{display:none;margin-top:0;border-top:0.5px solid rgba(0,0,0,0.08);padding:16px 14px 20px;animation:fadeIn .25s ease}
-@media(prefers-color-scheme:dark){#profile-panel{border-color:rgba(255,255,255,0.08)}}
+body.dark #profile-panel{border-color:rgba(255,255,255,0.08)}
 @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
 .profile-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:12px}
 .profile-title{font-size:13px;font-weight:600;color:#1a1a1a}
-@media(prefers-color-scheme:dark){.profile-title{color:#d0cec4}}
+body.dark .profile-title{color:#d0cec4}
 .profile-major-badge{font-size:11px;font-weight:700;padding:3px 10px;border-radius:20px;letter-spacing:0.04em}
 .profile-body{font-size:12px;color:#444;line-height:1.75}
-@media(prefers-color-scheme:dark){.profile-body{color:#aaa}}
+body.dark .profile-body{color:#aaa}
 .profile-body p{margin-bottom:10px}
 .profile-body p:last-child{margin-bottom:0}
 .profile-close{font-size:11px;color:#888;cursor:pointer;padding:2px 8px;border:0.5px solid rgba(0,0,0,0.2);border-radius:4px;background:none;line-height:1.6}
-@media(prefers-color-scheme:dark){.profile-close{border-color:rgba(255,255,255,0.15)}}
+body.dark .profile-close{border-color:rgba(255,255,255,0.15)}
 .profile-close:hover{background:rgba(0,0,0,0.04)}
-@media(prefers-color-scheme:dark){.profile-close:hover{background:rgba(255,255,255,0.06)}}
+body.dark .profile-close:hover{background:rgba(255,255,255,0.06)}
 .gen-profile-btn{font-size:11px;font-weight:600;cursor:pointer;padding:3px 10px;border-radius:4px;background:none;line-height:1.6;transition:all .15s;letter-spacing:0.02em}
 .gen-profile-btn:hover{filter:brightness(0.88)}
+/* ── Dark mode toggle ── */
+#dm-toggle{display:flex;align-items:center;gap:6px;font-size:11px;color:#888;cursor:pointer;padding:3px 9px;border:0.5px solid rgba(0,0,0,0.18);border-radius:20px;background:none;transition:all .15s;white-space:nowrap;user-select:none;flex-shrink:0}
+body.dark #dm-toggle{border-color:rgba(255,255,255,0.18);color:#aaa}
+#dm-toggle:hover{background:rgba(0,0,0,0.05)}
+body.dark #dm-toggle:hover{background:rgba(255,255,255,0.07)}
+#dm-toggle .dm-icon{font-size:13px;line-height:1}
 </style>
 </head>
 <body>
 <div id="app">
-  <h1>Course Similarity Graph</h1>
+  <div class="title-row">
+    <h1>Course Similarity Graph</h1>
+    <button id="dm-toggle" title="Toggle dark mode">
+      <span class="dm-icon" id="dm-icon">
+        <!-- sun (shown in light mode) -->
+        <svg id="icon-sun" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><line x1="12" y1="2" x2="12" y2="5"/><line x1="12" y1="19" x2="12" y2="22"/><line x1="4.22" y1="4.22" x2="6.34" y2="6.34"/><line x1="17.66" y1="17.66" x2="19.78" y2="19.78"/><line x1="2" y1="12" x2="5" y2="12"/><line x1="19" y1="12" x2="22" y2="12"/><line x1="4.22" y1="19.78" x2="6.34" y2="17.66"/><line x1="17.66" y1="6.34" x2="19.78" y2="4.22"/></svg>
+        <!-- moon (shown in dark mode) -->
+        <svg id="icon-moon" xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="display:none"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+      </span><span class="dm-label">Light</span>
+    </button>
+  </div>
   <p class="sub">77 courses · 7 semesters · connections between consecutive semesters only · hover nodes or edges for details</p>
   <div id="cg-wrap"><canvas id="cg"></canvas><div id="ct"></div></div>
   <div id="cg-controls">
@@ -210,7 +227,7 @@ const tip=document.getElementById('ct');
 
 let NP={},W=0,H=760,dpr=window.devicePixelRatio||1;
 let hovN=null,hovE=null;
-const isDark=window.matchMedia('(prefers-color-scheme: dark)').matches;
+const isDark=()=>document.body.classList.contains('dark');
 let threshold=0.18,selMajors=new Set(),activeEdges=[],showEdges=false;
 
 const connMap={};
@@ -270,13 +287,13 @@ function getMajorHighlight(){
 
 function draw(){
   cx.clearRect(0,0,W,H);
-  const lc=isDark?'rgba(255,255,255,0.055)':'rgba(0,0,0,0.055)';
-  const sc=isDark?'rgba(255,255,255,0.04)':'rgba(0,0,0,0.016)';
+  const lc=isDark()?'rgba(255,255,255,0.055)':'rgba(0,0,0,0.055)';
+  const sc=isDark()?'rgba(255,255,255,0.04)':'rgba(0,0,0,0.016)';
   const L=62,cs=(W-124)/6;
   for(let s=1;s<=7;s++){if(s%2===0){cx.fillStyle=sc;cx.fillRect(L+(s-1)*cs-cs/2,0,cs,H);}}
   for(let s=1;s<=7;s++){
     const x=L+(s-1)*cs;
-    cx.fillStyle=isDark?'rgba(255,255,255,0.35)':'rgba(0,0,0,0.4)';
+    cx.fillStyle=isDark()?'rgba(255,255,255,0.35)':'rgba(0,0,0,0.4)';
     cx.font='500 11px system-ui,-apple-system,sans-serif';cx.textAlign='center';cx.fillText('Sem '+s,x,28);
     cx.strokeStyle=lc;cx.lineWidth=0.5;cx.beginPath();cx.moveTo(x,38);cx.lineTo(x,H-15);cx.stroke();
   }
@@ -296,13 +313,13 @@ function draw(){
     let al,lw,col;
     if(hasHover){
       if(hHL){al=0.9;lw=1.5+e.avg*2.2;col=eColor(e.avg);}
-      else{al=0.015;lw=0.35;col=isDark?'#6a7090':'#9090aa';}
+      else{al=0.015;lw=0.35;col=isDark()?'#6a7090':'#9090aa';}
     } else if(hasMajor){
       if(mHL){al=0.75;lw=1.2+e.avg*2;col=eColor(e.avg);}
-      else if(mDim){al=0.015;lw=0.3;col=isDark?'#6a7090':'#9090aa';}
-      else{al=0.04+e.avg*.6;lw=0.4+e.avg*1.8;col=isDark?'#6a7090':'#9090aa';}
+      else if(mDim){al=0.015;lw=0.3;col=isDark()?'#6a7090':'#9090aa';}
+      else{al=0.04+e.avg*.6;lw=0.4+e.avg*1.8;col=isDark()?'#6a7090':'#9090aa';}
     } else {
-      al=0.04+e.avg*.6;lw=0.4+e.avg*1.8;col=isDark?'#6a7090':'#9090aa';
+      al=0.04+e.avg*.6;lw=0.4+e.avg*1.8;col=isDark()?'#6a7090':'#9090aa';
     }
     cx.globalAlpha=al;cx.strokeStyle=col;cx.lineWidth=lw;
     cx.beginPath();cx.moveTo(p0.x,p0.y);cx.bezierCurveTo(cp1.x,cp1.y,cp2.x,cp2.y,p3.x,p3.y);cx.stroke();cx.globalAlpha=1;
@@ -333,9 +350,9 @@ function draw(){
     cx.globalAlpha=nodeAl;
     const r=isHov?NR+2:NR;
     cx.beginPath();cx.arc(p.x,p.y,r,0,Math.PI*2);
-    cx.fillStyle=color+(isDark?'25':'1e');cx.fill();
+    cx.fillStyle=color+(isDark()?'25':'1e');cx.fill();
     cx.strokeStyle=color;cx.lineWidth=inMHL&&hasMajor?2:ringW;cx.stroke();
-    cx.fillStyle=nodeAl>0.3?(isDark?'#d0cec4':'#1a1a1a'):(isDark?'#333':'#ddd');
+    cx.fillStyle=nodeAl>0.3?(isDark()?'#d0cec4':'#1a1a1a'):(isDark()?'#333':'#ddd');
     cx.font=(isHov||inMHL?'500':'400')+' 8.5px monospace';
     cx.textAlign='center';cx.fillText(n.id,p.x,p.y+3.5);cx.globalAlpha=1;
   });
@@ -532,6 +549,23 @@ document.getElementById('edge-toggle').addEventListener('change',function(){
 
 computeActiveEdges();initCv();buildLegend();draw();updateMeta();
 window.addEventListener('resize',()=>{cx.setTransform(1,0,0,1,0,0);initCv();draw();});
+
+// ── Dark mode toggle ─────────────────────────────────────────────────────────
+(function(){
+  const btn=document.getElementById('dm-toggle');
+  const label=btn.querySelector('.dm-label');
+  // Initialise from system preference
+  let dark=window.matchMedia('(prefers-color-scheme:dark)').matches;
+  function apply(){
+    document.body.classList.toggle('dark',dark);
+    document.getElementById('icon-sun').style.display=dark?'none':'inline';
+    document.getElementById('icon-moon').style.display=dark?'inline':'none';
+    label.textContent=dark?'Dark':'Light';
+    draw();
+  }
+  apply();
+  btn.addEventListener('click',()=>{dark=!dark;apply();});
+})();
 </script>
 </body>
 </html>
