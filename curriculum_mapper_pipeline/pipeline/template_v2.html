@@ -1,0 +1,2961 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Plaksha University — Curriculum Knowledge Map (v2.1)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background-color: #f8fafc; color: #0f172a; }
+    code, pre, .font-mono { font-family: 'JetBrains Mono', monospace; }
+    .custom-scroll::-webkit-scrollbar { width: 6px; height: 6px; }
+    .custom-scroll::-webkit-scrollbar-track { background: #f1f5f9; border-radius: 6px; }
+    .custom-scroll::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 6px; }
+    .custom-scroll::-webkit-scrollbar-thumb:hover { background: #94a3b8; }
+    .course-card { transition: transform 0.14s ease, box-shadow 0.14s ease, opacity 0.18s ease; }
+    .course-card:hover { transform: translateY(-1px); }
+    details > summary { list-style: none; }
+    details > summary::-webkit-details-marker { display: none; }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col">
+
+  <!-- Toast Notification -->
+  <div id="toast-box" class="hidden fixed bottom-4 right-4 z-50 bg-slate-900 text-white px-4 py-2.5 rounded-xl shadow-lg border border-slate-700 text-xs font-semibold flex items-center gap-2">
+    <span class="w-2 h-2 rounded-full bg-teal-400"></span>
+    <span id="toast-text">Saved</span>
+  </div>
+
+  <!-- ==================== GLOBAL TOP HEADER BAR ==================== -->
+  <header class="bg-slate-900 text-white border-b border-slate-800 sticky top-0 z-40 shadow-sm">
+    <div class="max-w-[1600px] mx-auto px-4 py-2.5 flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+      <div class="flex items-center justify-between gap-3">
+        <div class="flex items-center gap-2.5">
+          <div class="w-8 h-8 rounded-lg bg-teal-600 flex items-center justify-center font-extrabold text-sm tracking-tight shadow-inner">PU</div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-sm sm:text-base font-extrabold tracking-tight text-white">Plaksha Curriculum Knowledge Map</h1>
+              <span id="version-mode-pill" class="text-[10px] font-bold px-2 py-0.5 rounded bg-teal-500/20 text-teal-300 border border-teal-400/30">v2.1 User-Testing</span>
+              <button id="header-mutation-badge" onclick="switchTab('editor')" class="hidden text-[11px] font-extrabold px-2.5 py-0.5 rounded-full bg-amber-400 hover:bg-amber-300 text-slate-950 shadow-sm animate-pulse">
+                ⚠ Modified Scenario Active
+              </button>
+            </div>
+            <p class="text-[11px] text-slate-400 hidden sm:block">Semesters 1–7 · Course Prerequisite Graph, Audit, Student Degree Planner &amp; Editor</p>
+          </div>
+        </div>
+
+        <!-- Header Status & Exports -->
+        <div class="flex items-center gap-2 text-xs shrink-0">
+          <!-- Inventory counters: hidden by default in USER_TESTING config -->
+          <div id="header-inventory-counters" class="hidden items-center gap-2 bg-slate-800/90 px-2.5 py-1.5 rounded-lg border border-slate-700">
+            <div><span class="text-slate-400">Courses:</span> <strong id="kpi-courses" class="text-white">101</strong></div>
+            <span class="text-slate-600">·</span>
+            <div><span class="text-slate-400">Links:</span> <strong id="kpi-edges" class="text-slate-200">240</strong></div>
+          </div>
+
+          <!-- Actionable Clash Counter linked directly to Tab 3 (Audit) -->
+          <button onclick="switchTab('gaps')" class="flex items-center gap-1.5 bg-slate-800 hover:bg-slate-700 px-3 py-1.5 rounded-lg border border-slate-700 transition" title="Click to inspect prerequisite sequencing clashes in Tab 3">
+            <span class="w-2 h-2 rounded-full bg-rose-500" id="header-clash-dot"></span>
+            <span class="text-slate-300">Prerequisite Clashes:</span>
+            <strong id="kpi-clashes" class="text-rose-400 font-extrabold">3</strong>
+          </button>
+
+          <!-- Compact Export Dropdown in Header (moved from Tab 6) -->
+          <div class="relative">
+            <details id="header-export-dropdown" class="group">
+              <summary class="cursor-pointer bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-lg border border-slate-700 font-semibold text-xs flex items-center gap-1 select-none">
+                <span>⬇ Export</span>
+                <span class="text-[10px] text-slate-400">▾</span>
+              </summary>
+              <div class="absolute right-0 mt-1.5 w-56 bg-white text-slate-900 rounded-xl shadow-xl border border-slate-200 p-1.5 z-50 space-y-1 text-xs">
+                <button onclick="exportGraphJSON(); document.getElementById('header-export-dropdown').removeAttribute('open');" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-slate-100 font-semibold flex items-center justify-between">
+                  <span>Knowledge Graph</span>
+                  <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">JSON</span>
+                </button>
+                <button onclick="exportMatrixCSV(); document.getElementById('header-export-dropdown').removeAttribute('open');" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-slate-100 font-semibold flex items-center justify-between">
+                  <span>Course Catalog &amp; Audit</span>
+                  <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-100 text-slate-600">CSV</span>
+                </button>
+                <button onclick="exportChangeDiffJSON(); document.getElementById('header-export-dropdown').removeAttribute('open');" class="w-full text-left px-2.5 py-1.5 rounded-lg hover:bg-slate-100 font-semibold flex items-center justify-between">
+                  <span>Curriculum Change Diff</span>
+                  <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700">JSON</span>
+                </button>
+              </div>
+            </details>
+          </div>
+        </div>
+      </div>
+
+      <!-- Navigation Bar -->
+      <nav class="flex items-center gap-1 overflow-x-auto custom-scroll pb-1 lg:pb-0">
+        <button id="tab-btn-map" onclick="switchTab('map')" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all whitespace-nowrap bg-teal-600 text-white shadow-sm">
+          1. Curriculum Map
+        </button>
+        <button id="tab-btn-spirals" onclick="switchTab('spirals')" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all whitespace-nowrap text-slate-300 hover:text-white hover:bg-slate-800">
+          2. Spirals &amp; Depth
+        </button>
+        <button id="tab-btn-gaps" onclick="switchTab('gaps')" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all whitespace-nowrap text-slate-300 hover:text-white hover:bg-slate-800">
+          3. Syllabus Audit
+        </button>
+        <button id="tab-btn-skills" onclick="switchTab('skills')" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all whitespace-nowrap text-slate-300 hover:text-white hover:bg-slate-800">
+          4. Skills Matrix
+        </button>
+        <button id="tab-btn-collab" onclick="switchTab('collab')" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all whitespace-nowrap text-slate-300 hover:text-white hover:bg-slate-800">
+          5. Studios &amp; Overlap
+        </button>
+        <button id="tab-btn-framework" onclick="switchTab('framework')" class="hidden tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all whitespace-nowrap text-slate-300 hover:text-white hover:bg-slate-800">
+          6. Framework &amp; Docs
+        </button>
+        <button id="tab-btn-pathways" onclick="switchTab('pathways')" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all whitespace-nowrap text-slate-300 hover:text-white hover:bg-slate-800">
+          7. Degree &amp; Career Planner
+        </button>
+        <button id="tab-btn-editor" onclick="switchTab('editor')" class="tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all whitespace-nowrap text-emerald-300 hover:text-white hover:bg-slate-800 border border-emerald-500/30 bg-emerald-500/10">
+          8. Curriculum Editor ✨
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Persistent High-Contrast Modified Scenario Banner (Hard to Miss in View Mode) -->
+  <div id="global-modified-banner" class="hidden bg-amber-400 text-slate-950 border-b border-amber-500 px-4 py-2 shadow-sm">
+    <div class="max-w-[1600px] mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+      <div class="flex items-center gap-2 font-bold">
+        <span class="px-2 py-0.5 rounded bg-slate-950 text-amber-300 text-[10px] uppercase tracking-wider">Modified Scenario</span>
+        <span id="global-modified-banner-text">You are viewing a modified curriculum with active edits from Tab 8. All maps, audits, and pathways reflect these changes.</span>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button onclick="switchTab('editor')" class="px-2.5 py-1 rounded bg-slate-900 hover:bg-slate-800 text-white font-semibold text-[11px]">
+          Review Edits in Tab 8 →
+        </button>
+        <button onclick="resetCurriculumToBaseline()" class="px-2.5 py-1 rounded bg-white/90 hover:bg-white text-slate-900 border border-slate-900/20 font-bold text-[11px]">
+          ↺ Reset to Official Catalog
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MAIN WORKSPACE CONTAINER ==================== -->
+  <main class="flex-1 max-w-[1600px] w-full mx-auto px-4 py-4 space-y-4">
+
+    <!-- ==================== TAB 1: INTERACTIVE CURRICULUM MAP ==================== -->
+    <section id="view-map" class="space-y-3">
+      <div class="bg-white rounded-xl border border-slate-200 p-3.5 shadow-sm space-y-2.5">
+        <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-3">
+          <!-- Track Pills -->
+          <div class="flex items-center gap-1.5 flex-wrap">
+            <button data-track="ALL" onclick="setTrackFilter('ALL')" class="track-pill px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-900 text-white ring-2 ring-offset-1 ring-slate-900">All Tracks</button>
+            <button data-track="FOUND" onclick="setTrackFilter('FOUND')" class="track-pill px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 text-slate-800 border border-slate-300">Foundation</button>
+            <button data-track="CSAI" onclick="setTrackFilter('CSAI')" class="track-pill px-2.5 py-1 rounded-lg text-xs font-semibold bg-blue-50 text-blue-800 border border-blue-200">CS &amp; AI</button>
+            <button data-track="DSEB" onclick="setTrackFilter('DSEB')" class="track-pill px-2.5 py-1 rounded-lg text-xs font-semibold bg-sky-50 text-sky-800 border border-sky-200">DSEB</button>
+            <button data-track="RCPS" onclick="setTrackFilter('RCPS')" class="track-pill px-2.5 py-1 rounded-lg text-xs font-semibold bg-orange-50 text-orange-800 border border-orange-200">Robotics &amp; CPS</button>
+            <button data-track="BSE" onclick="setTrackFilter('BSE')" class="track-pill px-2.5 py-1 rounded-lg text-xs font-semibold bg-emerald-50 text-emerald-800 border border-emerald-200">Bio Systems</button>
+            <button data-track="ETHUM" onclick="setTrackFilter('ETHUM')" class="track-pill px-2.5 py-1 rounded-lg text-xs font-semibold bg-pink-50 text-pink-800 border border-pink-200">Ventures &amp; Hum</button>
+          </div>
+
+          <!-- Search, Spiral Selector, Opt-In Inferred Links Toggle & Drawer Toggle -->
+          <div class="flex items-center gap-2 flex-wrap">
+            <div class="relative">
+              <input id="map-search" type="text" oninput="handleMapSearch(this.value)" placeholder="Search code, title, concept..." class="text-xs rounded-lg border border-slate-300 pl-3 pr-7 py-1.5 w-52 bg-slate-50 focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500" />
+              <button onclick="clearMapSearch()" class="absolute right-2 top-1.5 text-xs text-slate-400 hover:text-slate-700">✕</button>
+            </div>
+            <select id="thread-select" onchange="selectCompoundingThread(this.value)" class="text-xs rounded-lg border border-slate-300 px-2.5 py-1.5 bg-slate-50 font-medium text-slate-800">
+              <option value="">🌀 Trace a 7-Sem Spiral Thread...</option>
+              <option value="1">Thread 1: Math, Algorithms &amp; Optimization</option>
+              <option value="2">Thread 2: AI, Deep Learning &amp; Autonomy</option>
+              <option value="3">Thread 3: Econometrics, Finance &amp; Policy</option>
+              <option value="4">Thread 4: Robotics, Control &amp; CPS</option>
+              <option value="5">Thread 5: Bioengineering, Omics &amp; MedTech</option>
+              <option value="6">Thread 6: Design, Grand Challenges &amp; Ventures</option>
+            </select>
+
+            <!-- Opt-in Inferred Topic Links toggle (OFF by default per user-testing cut list) -->
+            <label class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg bg-amber-50/70 border border-amber-200 cursor-pointer select-none" title="Implicit topic links are inferred from shared syllabus concepts rather than stated as formal prerequisites">
+              <input type="checkbox" id="toggle-implicit-edges" onchange="drawMapEdges(); if(selectedCourseId) renderCourseInspector(COURSE_MAP[selectedCourseId]);" class="rounded text-amber-600" />
+              <span class="text-[11px] font-semibold text-amber-900">Show Inferred Links</span>
+              <span class="text-[9px] font-bold uppercase px-1 py-0.2 rounded bg-amber-200/80 text-amber-950">Inferred</span>
+            </label>
+
+            <button onclick="resetMapSelection()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300">
+              Reset
+            </button>
+            <button id="toggle-inspector-btn" onclick="toggleInspectorDrawer()" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-900 text-white shadow-sm">
+              ⇤ Open Course Drawer
+            </button>
+          </div>
+        </div>
+
+        <!-- Maintainer-Only Controls Row (Hidden in USER_TESTING mode via UI_VISIBILITY_CONFIG) -->
+        <div id="map-maintainer-controls" class="hidden flex-col md:flex-row md:items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs">
+          <div id="active-selection-banner" class="text-slate-600">
+            Hover or click any course card to reveal its prerequisite arrows and open its details drawer.
+          </div>
+          <div class="flex items-center gap-3 flex-wrap shrink-0">
+            <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+              <input type="checkbox" id="toggle-detailed-cards" onchange="renderMapColumns()" class="rounded text-teal-600" />
+              <span class="text-[11px] font-medium text-slate-700">Detailed Cards</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+              <input type="checkbox" id="toggle-flagged-only" onchange="renderMapColumns()" class="rounded text-rose-600" />
+              <span class="text-[11px] font-medium text-slate-700">Flagged Courses Only</span>
+            </label>
+            <label class="inline-flex items-center gap-1.5 cursor-pointer select-none">
+              <input type="checkbox" id="toggle-expand-116" onchange="renderMapColumns()" class="rounded text-amber-600" />
+              <span class="text-[11px] font-medium text-slate-700">Show All 116 Raw Syllabus Files</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <!-- Main Swimlane Grid + Collapsible Right Course Inspector -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-3 items-start">
+        <div id="swimlane-col-wrapper" class="lg:col-span-12 bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden transition-all duration-200">
+          <div id="swimlane-scroll-container" onscroll="drawMapEdges()" class="relative overflow-x-auto custom-scroll p-3">
+            <svg id="dag-edges-svg" class="pointer-events-none absolute top-0 left-0 z-10" style="width:100%; height:100%;"></svg>
+            <div id="swimlane-grid" class="relative z-20 grid grid-cols-7 gap-2.5 min-w-[1220px]"></div>
+          </div>
+        </div>
+
+        <!-- Collapsible Course Details Drawer -->
+        <aside id="course-inspector" class="hidden lg:col-span-4 xl:col-span-3 bg-white rounded-xl border border-slate-200 p-4 shadow-sm sticky top-16 max-h-[82vh] overflow-y-auto custom-scroll">
+          <div id="inspector-content"></div>
+        </aside>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 2: COMPOUNDING SPIRALS & COGNITIVE DEPTH ==================== -->
+    <section id="view-spirals" class="hidden space-y-4">
+      <!-- Compact Single-View Bloom Progression Chart + Keystone Courses -->
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <!-- Left 5 cols: Compact Stacked Cognitive Depth Chart -->
+        <div class="lg:col-span-5 bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <div class="flex items-center gap-1.5">
+                <h2 class="text-sm font-bold text-slate-900">Cognitive Depth Progression (Sem 1–7)</h2>
+                <span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-200" title="Derived from syllabus learning outcome verbs using Revised Bloom's Taxonomy">Inferred · Bloom B1–B6</span>
+              </div>
+              <p class="text-[11px] text-slate-500 mt-0.5">Share of courses per semester by dominant learning outcome verb tier.</p>
+            </div>
+          </div>
+          <div class="flex items-center gap-3 text-[11px] font-semibold pt-1">
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-sky-400"></span> B1–B2 Foundational</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-teal-600"></span> B3–B4 Applied</span>
+            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-purple-600"></span> B5–B6 Advanced</span>
+          </div>
+          <div id="bloom-progression-bars" class="space-y-1.5 pt-1"></div>
+        </div>
+
+        <!-- Right 7 cols: Top Keystone Courses (Explicit Links Only, Sem 2+ by default) -->
+        <div class="lg:col-span-7 bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-3">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-bold text-slate-900">Keystone Bottleneck Courses (Semesters 2–6)</h2>
+              <p id="keystone-subtitle" class="text-[11px] text-slate-500 mt-0.5">Ranked by transitive downstream courses unlocked via stated syllabus prerequisites (excludes Sem 1 common core).</p>
+            </div>
+          </div>
+          <div id="keystone-courses-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
+        </div>
+      </div>
+
+      <!-- 6 Multi-Semester Compounding Spiral Threads (Compact 1-Line Summary + Trace on Map) -->
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-3">
+        <div>
+          <h2 class="text-sm font-bold text-slate-900">6 Multi-Semester Compounding Threads</h2>
+          <p class="text-[11px] text-slate-500">Click <strong>Trace on Map →</strong> to highlight the courses and prerequisite links along any thematic thread on the main curriculum map.</p>
+        </div>
+        <div id="spiral-threads-container" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 3: SYLLABUS & TOPOLOGICAL AUDIT ==================== -->
+    <section id="view-gaps" class="hidden space-y-4">
+      <div id="live-topological-audit-box" class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm"></div>
+
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Syllabus &amp; Catalog Alignment Findings (Sorted by Severity)</h2>
+            <p class="text-xs text-slate-600 mt-0.5">Filter by diagnostic category or severity. Click any course chip to inspect it on the map.</p>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <select id="audit-cat-filter" onchange="renderAuditFindings()" class="text-xs rounded-lg border border-slate-300 px-3 py-1.5 bg-slate-50 font-medium">
+              <option value="ALL">All Categories (28)</option>
+              <option value="Sequencing Misalignment">Sequencing Misalignments (5)</option>
+              <option value="Ghost Prerequisite">Ghost Prerequisites — Missing Courses (6)</option>
+              <option value="Unstated Prerequisite">Unstated Prerequisites — Inferred (8)</option>
+              <option value="Content Redundancy">Content Redundancies &amp; Overlaps (4)</option>
+              <option value="Catalog Governance">Catalog Dual-Listings &amp; Duplicates (4)</option>
+              <option value="Constructive Alignment">Constructive Alignment Gaps (1)</option>
+            </select>
+            <select id="audit-sev-filter" onchange="renderAuditFindings()" class="text-xs rounded-lg border border-slate-300 px-3 py-1.5 bg-slate-50 font-medium">
+              <option value="ALL">All Severities (Critical → Low)</option>
+              <option value="Critical">Critical Severity Only</option>
+              <option value="High">High Severity Only</option>
+              <option value="Medium">Medium / Low Severity</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div id="audit-findings-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+    </section>
+
+    <!-- ==================== TAB 4: STUDENT SKILLS & COMPETENCY MATRIX ==================== -->
+    <section id="view-skills" class="hidden space-y-4">
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 mb-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <h2 class="text-base font-bold text-slate-900">Competency Progression &amp; Bottleneck Matrix (20 Skills)</h2>
+              <span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-200">Inferred Mastery Scale M1–M4</span>
+            </div>
+            <p class="text-xs text-slate-600 mt-0.5">Shows semester-by-semester skill depth (<code class="font-bold">M1</code>–<code class="font-bold">M4</code>) and flags skills taught by 2 or fewer upper-level courses. Click any course count badge to expand contributing courses.</p>
+          </div>
+          <div class="flex items-center gap-1.5 text-[11px] flex-wrap">
+            <span class="px-2 py-0.5 rounded bg-slate-100 text-slate-500">0: None</span>
+            <span class="px-2 py-0.5 rounded bg-sky-100 text-sky-900 font-medium">M1: Exposure</span>
+            <span class="px-2 py-0.5 rounded bg-teal-200 text-teal-950 font-semibold">M2: Foundation</span>
+            <span class="px-2 py-0.5 rounded bg-teal-600 text-white font-semibold">M3: Practitioner</span>
+            <span class="px-2 py-0.5 rounded bg-slate-900 text-white font-bold">M4: Mastery</span>
+          </div>
+        </div>
+
+        <div class="overflow-x-auto custom-scroll">
+          <table class="w-full text-left border-collapse min-w-[880px]">
+            <thead>
+              <tr class="border-b-2 border-slate-200 text-[11px] uppercase tracking-wider text-slate-500 bg-slate-50">
+                <th class="py-2 px-3">Competency / Skill Domain</th>
+                <th class="py-2 px-2">Category</th>
+                <th class="py-2 px-1.5 text-center">Sem 1</th>
+                <th class="py-2 px-1.5 text-center">Sem 2</th>
+                <th class="py-2 px-1.5 text-center">Sem 3</th>
+                <th class="py-2 px-1.5 text-center">Sem 4</th>
+                <th class="py-2 px-1.5 text-center">Sem 5</th>
+                <th class="py-2 px-1.5 text-center">Sem 6</th>
+                <th class="py-2 px-1.5 text-center">Sem 7</th>
+                <th class="py-2 px-3">Contributing Courses</th>
+              </tr>
+            </thead>
+            <tbody id="skills-table-body" class="divide-y divide-slate-200 text-xs"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 5: COLLABORATIVE STUDIOS & CO-TEACHING ==================== -->
+    <section id="view-collab" class="hidden space-y-4">
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base font-bold text-slate-900">Curated Cross-Course Joint Studio Blueprints (12 Studios)</h2>
+            <p class="text-xs text-slate-600 mt-0.5">Same-semester course triads and pairs that share mathematical tools, hardware kits, or empirical datasets.</p>
+          </div>
+          <select id="collab-sem-filter" onchange="renderCollabBridges()" class="text-xs rounded-lg border border-slate-300 px-3 py-1.5 bg-slate-50 font-medium">
+            <option value="ALL">All Semesters (12 Joint Studios)</option>
+            <option value="1">Semester 1</option>
+            <option value="2">Semester 2</option>
+            <option value="3">Semester 3</option>
+            <option value="4">Semester 4</option>
+            <option value="5">Semester 5</option>
+            <option value="6">Semester 6</option>
+            <option value="7">Semester 7</option>
+          </select>
+        </div>
+        <!-- Pedagogy summary strip hidden in USER_TESTING mode -->
+        <div id="pedagogy-summary-grid" class="hidden grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 mt-3 pt-3 border-t border-slate-100"></div>
+      </div>
+
+      <div id="collab-bridges-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+
+      <!-- Dynamic Co-Teaching & Shared Tool/Concept Finder (Collapsed under curated cards by default) -->
+      <details id="coteach-finder-accordion" class="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
+        <summary class="p-4 cursor-pointer hover:bg-slate-50 flex items-center justify-between gap-3 select-none">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-sm font-bold text-slate-900">🔍 Additional Same-Semester Tool &amp; Concept Overlap Pairs</span>
+              <span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-200">Inferred from Syllabus Tools &amp; Keywords</span>
+            </div>
+            <p class="text-xs text-slate-500 mt-0.5">Click to expand automated same-semester course pairings sharing software stacks or domain keywords.</p>
+          </div>
+          <span class="text-xs font-bold text-teal-700 px-2.5 py-1 rounded bg-teal-50 border border-teal-200 shrink-0">Expand Finder ▾</span>
+        </summary>
+        <div class="p-4 pt-2 border-t border-slate-100 space-y-3">
+          <div class="flex justify-end">
+            <select id="coteach-scope-filter" onchange="renderCoTeachingFinder()" class="text-xs rounded-lg border border-slate-300 px-3 py-1.5 bg-slate-50 font-medium">
+              <option value="ALL">All Same-Semester Pairs</option>
+              <option value="CROSS">Cross-Major Pairs Only</option>
+              <option value="SAME">Within-Major Pairs Only</option>
+            </select>
+          </div>
+          <div id="coteach-finder-grid" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
+        </div>
+      </details>
+    </section>
+
+    <!-- ==================== TAB 6: FRAMEWORK & PIPELINE DOCS (HIDDEN IN USER-TESTING MODE) ==================== -->
+    <section id="view-framework" class="hidden space-y-4">
+      <div class="bg-white rounded-xl border border-slate-200 p-5 shadow-sm space-y-4">
+        <div class="border-b border-slate-200 pb-3">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-teal-700">Maintainer Documentation</span>
+          <h2 class="text-lg font-bold text-slate-900">5-Stage Python Pipeline &amp; 6-Layer Methodology</h2>
+          <p class="text-xs text-slate-600 mt-0.5">This tab is hidden in User-Testing mode and visible in Full Maintainer mode.</p>
+        </div>
+        <div class="bg-slate-900 text-slate-100 rounded-xl p-4 font-mono text-xs space-y-2">
+          <div class="text-emerald-400">python3 run_pipeline.py --input ./extracted_courses --output ./dist</div>
+          <div class="text-sky-300">python3 run_pipeline.py --move ME3001:5 --move CS2001:2 --move EC2002:4 --diff</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 7: STUDENT DEGREE & CAREER PLANNER ==================== -->
+    <section id="view-pathways" class="hidden space-y-4">
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-3">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
+          <div>
+            <h2 class="text-base sm:text-lg font-bold text-slate-900">Student 4-Year Degree &amp; Career Planner</h2>
+            <p class="text-xs text-slate-600 mt-0.5">Select a primary major or load a sample pathway, then click courses in the 7-semester grid below to test prerequisite readiness and career competency coverage.</p>
+          </div>
+
+          <div class="flex items-center gap-2 flex-wrap shrink-0">
+            <div class="flex items-center gap-1.5">
+              <label class="text-xs font-bold text-slate-700">Major:</label>
+              <select id="sim-major-select" onchange="updateFlexibilitySimulator()" class="text-xs rounded-lg border border-slate-300 px-2.5 py-2 bg-white font-bold text-slate-900">
+                <option value="CSAI">Computer Science &amp; AI (CSAI)</option>
+                <option value="DSEB">Data Science, Econ &amp; Business (DSEB)</option>
+                <option value="RCPS">Robotics &amp; Cyber-Physical (RCPS)</option>
+                <option value="BSE">Biological Systems Eng (BSE)</option>
+              </select>
+            </div>
+            <select id="pathway-preset-select" onchange="applyPathwayPreset(this.value)" class="text-xs rounded-lg border border-teal-300 px-3 py-2 bg-teal-50/80 text-teal-950 font-semibold">
+              <option value="">🎯 Load Sample 4-Year Pathway Preset...</option>
+              <option value="AI_ARCH">🤖 AI &amp; ML Systems Architect (CSAI)</option>
+              <option value="FINTECH_ECON">📈 Quantitative FinTech &amp; Economist (DSEB)</option>
+              <option value="ROBOTICS_CPS">🦾 Autonomous Robotics &amp; Embedded (RCPS)</option>
+              <option value="MEDTECH_BIO">🧬 Precision MedTech &amp; Comp Bio (BSE)</option>
+              <option value="DEEPTECH_FOUNDER">🚀 Deep-Tech AI Venture Founder</option>
+            </select>
+            <button onclick="applyPathwayPreset('AI_ARCH')" class="px-3 py-2 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300">
+              Reset Plan
+            </button>
+          </div>
+        </div>
+
+        <!-- Maintainer-Only Policy Sliders & Combinatorial Tables (Hidden in USER_TESTING mode) -->
+        <div id="tab7-maintainer-combinatorics" class="hidden space-y-3 pt-3 border-t border-slate-100">
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs">
+            <div>
+              <div class="flex justify-between mb-1">
+                <label class="text-[11px] font-bold uppercase text-slate-600">Courses / Sem (Sem 4–6)</label>
+                <span id="sim-load-label" class="font-extrabold text-teal-700">5 courses</span>
+              </div>
+              <input id="sim-load-slider" type="range" min="4" max="6" value="5" oninput="updateFlexibilitySimulator()" class="w-full accent-teal-600 cursor-pointer" />
+            </div>
+            <div>
+              <div class="flex justify-between mb-1">
+                <label class="text-[11px] font-bold uppercase text-slate-600">Required Major Courses / Sem</label>
+                <span id="sim-major-req-label" class="font-extrabold text-teal-700">3 major + 2 open</span>
+              </div>
+              <input id="sim-major-req-slider" type="range" min="2" max="4" value="3" oninput="updateFlexibilitySimulator()" class="w-full accent-teal-600 cursor-pointer" />
+            </div>
+            <div class="flex items-center">
+              <label class="inline-flex items-center gap-2 cursor-pointer select-none">
+                <input type="checkbox" id="sim-allow-cross-prereqs" checked onchange="refreshAllViews()" class="rounded text-teal-600" />
+                <span class="text-xs font-bold text-slate-800">Allow Cross-Track Prereqs</span>
+              </label>
+            </div>
+          </div>
+          <div id="sim-scorecard-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
+          <div class="overflow-x-auto custom-scroll">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="border-b border-slate-200 text-[10px] uppercase tracking-wider text-slate-500 bg-slate-50">
+                  <th class="py-2 px-3">B.Tech Major Track</th>
+                  <th class="py-2 px-2 text-center">Track Courses (S4–S7)</th>
+                  <th class="py-2 px-2 text-center">Menu Choice</th>
+                  <th class="py-2 px-2 text-center">Raw Combinations</th>
+                  <th class="py-2 px-2 text-center">Prereq-Valid Sequences</th>
+                  <th class="py-2 px-2 text-center">Validity</th>
+                  <th class="py-2 px-2 text-center">Full Pathways</th>
+                  <th class="py-2 px-3">Bottleneck</th>
+                </tr>
+              </thead>
+              <tbody id="sim-major-table-body" class="divide-y divide-slate-100"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <!-- Interactive 7-Semester "Build-My-Degree" Course Picker (Indigo = Selected in Plan) -->
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-3">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 border-b border-slate-100 pb-2.5">
+          <div>
+            <h3 class="text-sm font-bold text-slate-900">7-Semester Course Selection Grid (Click Any Course to Add / Remove)</h3>
+            <p class="text-xs text-slate-500"><span class="font-semibold text-indigo-700">Solid Indigo (✓)</span> = In Your Plan &amp; Valid · <span class="font-semibold text-emerald-700">Green Border (🔓)</span> = Prereqs Met · <span class="font-semibold text-rose-700">Red (⚠ / 🔒)</span> = Missing Prereq</p>
+          </div>
+          <div id="student-plan-summary-pill" class="text-xs font-bold px-3 py-1.5 rounded-lg bg-slate-900 text-white shrink-0"></div>
+        </div>
+        <div class="overflow-x-auto custom-scroll pb-1">
+          <div id="pathway-builder-grid" class="grid grid-cols-7 gap-2.5 min-w-[1180px]"></div>
+        </div>
+      </div>
+
+      <!-- CPC Career Competency Coverage & Elective Gap Guide (Replaced arbitrary Fit % with Covered vs Missing Competencies) -->
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 border-b border-slate-100 pb-3">
+          <div>
+            <div class="flex items-center gap-2">
+              <h3 class="text-base font-bold text-slate-900">🎓 Career Role Competency Coverage &amp; Elective Guide</h3>
+              <span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-200">Inferred Competency Mapping</span>
+            </div>
+            <p class="text-xs text-slate-600 mt-0.5">Shows how many core competencies and recommended courses your plan covers for each career role, and which electives close remaining gaps.</p>
+          </div>
+          <div class="flex items-center gap-2 shrink-0">
+            <label class="text-xs font-bold text-slate-700">Inspect Role:</label>
+            <select id="cpc-target-role-select" onchange="renderCPCCareerMatcher()" class="text-xs rounded-lg border border-teal-300 px-3 py-1.5 bg-teal-50/70 text-teal-950 font-bold">
+              <option value="ML_ENG">🤖 AI / Machine Learning Engineer</option>
+              <option value="DATA_ECON">📊 Data Scientist &amp; Quantitative Economist</option>
+              <option value="SWE_CLOUD">☁️ Full-Stack, Cloud &amp; Security Architect</option>
+              <option value="ROBOTICS_ENG">🦾 Robotics &amp; Autonomous Systems Engineer</option>
+              <option value="BIOMED_COMP">🧬 Bioinformatics &amp; MedTech Engineer</option>
+              <option value="TECH_PM">🚀 AI / Tech Product Manager &amp; Founder</option>
+              <option value="STRAT_CONSULT">💼 Strategy, Finance &amp; Policy Consultant</option>
+              <option value="RD_FELLOW">🔬 Interdisciplinary R&amp;D / Research Fellow</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+          <div class="lg:col-span-5 bg-slate-50 rounded-xl border border-slate-200 p-3.5 space-y-2.5">
+            <h4 class="text-xs font-bold text-slate-900">Competency Coverage by Career Role (Click Any Role)</h4>
+            <div id="cpc-bottom-up-list" class="space-y-2"></div>
+          </div>
+          <div class="lg:col-span-7 bg-slate-50 rounded-xl border border-slate-200 p-3.5 space-y-3" id="cpc-top-down-panel"></div>
+        </div>
+      </div>
+
+      <!-- Competency Gaps in Selected Plan (Collapsed to show ONLY gaps by default) -->
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-2.5">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-2">
+              <h3 class="text-sm font-bold text-slate-900" id="pathway-skills-heading">Unmet or Foundational Competency Gaps in Your Plan</h3>
+              <span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-200">Inferred M1–M4</span>
+            </div>
+            <p class="text-xs text-slate-500">Highlighting competencies where your selected plan has not yet reached Practitioner (<code class="font-bold">M3</code>) or Mastery (<code class="font-bold">M4</code>) depth.</p>
+          </div>
+          <button id="toggle-all-plan-skills-btn" onclick="toggleShowAllPlanSkills()" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300 shrink-0">
+            Show All 20 Competencies ▾
+          </button>
+        </div>
+        <div id="pathway-skills-summary" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5"></div>
+      </div>
+    </section>
+
+    <!-- ==================== TAB 8: CURRICULUM EDITOR & RIPPLE-EFFECT CHANGE STUDIO ==================== -->
+    <section id="view-editor" class="hidden space-y-4">
+      <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <div class="flex items-center gap-2">
+            <span class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">Tab 8 · Edit Mode (All Catalogue Mutations Happen Here)</span>
+          </div>
+          <h2 class="text-base sm:text-lg font-bold text-slate-900 mt-1">Curriculum Editor &amp; Ripple-Effect Simulator</h2>
+          <p class="text-xs text-slate-600 mt-0.5">Test moving a course across semesters, editing prerequisites, retiring a course, or introducing a new course—and check whether your edit fixes or introduces prerequisite clashes.</p>
+        </div>
+        <div class="flex items-center gap-2 shrink-0">
+          <button onclick="applyPresetReform('FIX_INVERSIONS')" class="px-3 py-2 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm">
+            ⚡ Fix 3 Sequencing Inversions
+          </button>
+          <button onclick="resetCurriculumToBaseline()" class="px-3 py-2 rounded-lg text-xs font-semibold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-300">
+            ↺ Reset to Official Baseline
+          </button>
+        </div>
+      </div>
+
+      <div id="subview-studio" class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+        <div class="lg:col-span-5 space-y-4">
+          <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-3">
+            <div class="border-b border-slate-100 pb-2">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-teal-700">Action 1 · Modify, Move or Remove</span>
+              <h3 class="text-sm font-bold text-slate-900">Edit, Move Semester (↔️) or Retire an Existing Course</h3>
+            </div>
+
+            <div class="space-y-2.5 text-xs">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Select Course to Inspect / Modify:</label>
+                <select id="mut-course-select" onchange="populateMutationForm(this.value)" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 bg-slate-50 font-semibold text-slate-900"></select>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2">
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Semester (1–7):</label>
+                  <select id="mut-sem-select" class="w-full rounded-lg border border-slate-300 px-2 py-1.5 bg-white font-bold text-teal-800">
+                    <option value="1">Semester 1</option>
+                    <option value="2">Semester 2</option>
+                    <option value="3">Semester 3</option>
+                    <option value="4">Semester 4</option>
+                    <option value="5">Semester 5</option>
+                    <option value="6">Semester 6</option>
+                    <option value="7">Semester 7</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Track:</label>
+                  <select id="mut-track-select" class="w-full rounded-lg border border-slate-300 px-2 py-1.5 bg-white font-semibold">
+                    <option value="FOUND">Foundation (FOUND)</option>
+                    <option value="CSAI">CS &amp; AI (CSAI)</option>
+                    <option value="DSEB">Data Sci &amp; Econ (DSEB)</option>
+                    <option value="RCPS">Robotics &amp; CPS (RCPS)</option>
+                    <option value="BSE">Bio Systems (BSE)</option>
+                    <option value="ETHUM">Ventures &amp; Hum (ETHUM)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Bloom Tier (B1–B6):</label>
+                  <select id="mut-bloom-select" class="w-full rounded-lg border border-slate-300 px-2 py-1.5 bg-white font-semibold">
+                    <option value="L1-L2">B1–B2 Foundational</option>
+                    <option value="L3-L4">B3–B4 Applied</option>
+                    <option value="L5-L6">B5–B6 Advanced</option>
+                  </select>
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Explicit Prerequisite Course IDs (comma-separated, e.g. <code class="text-teal-700">FM116, FM133</code>):</label>
+                <input id="mut-prereqs-input" type="text" placeholder="e.g. FM121, FM133" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 bg-white font-mono text-xs" />
+              </div>
+
+              <div class="flex items-center gap-2 pt-1">
+                <button onclick="applyCourseModification()" class="flex-1 px-3 py-2 rounded-lg text-xs font-bold bg-teal-600 hover:bg-teal-700 text-white shadow-sm">
+                  💾 Save Semester Move / Prerequisite Edit
+                </button>
+                <button onclick="removeSelectedCourse()" class="px-3 py-2 rounded-lg text-xs font-bold bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-300">
+                  🗑️ Remove Course
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-3">
+            <div class="border-b border-slate-100 pb-2">
+              <span class="text-[10px] font-bold uppercase tracking-wider text-emerald-600">Action 2 · Introduce New Course</span>
+              <h3 class="text-sm font-bold text-slate-900">➕ Add a New Course to Any Semester &amp; Wire to DAG</h3>
+            </div>
+
+            <div class="space-y-2.5 text-xs">
+              <div class="grid grid-cols-3 gap-2">
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Course Code:</label>
+                  <input id="new-code-input" type="text" value="CS2005" placeholder="e.g. CS2005" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono font-bold" />
+                </div>
+                <div class="col-span-2">
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Course Title:</label>
+                  <input id="new-title-input" type="text" value="Computer Networks" placeholder="e.g. Computer Networks" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-semibold" />
+                </div>
+              </div>
+
+              <div class="grid grid-cols-3 gap-2">
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Target Semester:</label>
+                  <select id="new-sem-select" class="w-full rounded-lg border border-slate-300 px-2 py-1.5 bg-white font-bold text-emerald-700">
+                    <option value="1">Semester 1</option>
+                    <option value="2">Semester 2</option>
+                    <option value="3">Semester 3</option>
+                    <option value="4" selected>Semester 4</option>
+                    <option value="5">Semester 5</option>
+                    <option value="6">Semester 6</option>
+                    <option value="7">Semester 7</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Track:</label>
+                  <select id="new-track-select" class="w-full rounded-lg border border-slate-300 px-2 py-1.5 bg-white font-semibold">
+                    <option value="FOUND">Foundation</option>
+                    <option value="CSAI" selected>CS &amp; AI (CSAI)</option>
+                    <option value="DSEB">Data Sci &amp; Econ</option>
+                    <option value="RCPS">Robotics &amp; CPS</option>
+                    <option value="BSE">Bio Systems</option>
+                    <option value="ETHUM">Ventures &amp; Hum</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Bloom Tier (B1–B6):</label>
+                  <select id="new-bloom-select" class="w-full rounded-lg border border-slate-300 px-2 py-1.5 bg-white font-semibold">
+                    <option value="L1-L2">B1–B2 Foundational</option>
+                    <option value="L3-L4" selected>B3–B4 Applied</option>
+                    <option value="L5-L6">B5–B6 Advanced</option>
+                  </select>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Upstream Prerequisites (IDs):</label>
+                  <input id="new-prereqs-input" type="text" value="FM121" placeholder="e.g. FM121, FOCS201" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono" />
+                </div>
+                <div>
+                  <label class="block text-[11px] font-semibold text-slate-600 mb-1">Downstream Courses It Unlocks:</label>
+                  <input id="new-unlocks-input" type="text" value="CS3105, CS4102" placeholder="e.g. CS3105, CS4102" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 font-mono" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-600 mb-1">Primary Competency Contributed:</label>
+                <select id="new-skill-select" class="w-full rounded-lg border border-slate-300 px-2.5 py-1.5 bg-white font-medium"></select>
+              </div>
+
+              <button onclick="introduceNewCourse()" class="w-full px-3 py-2 rounded-lg text-xs font-bold bg-emerald-600 hover:bg-emerald-700 text-white shadow-sm">
+                ➕ Introduce Course &amp; Recompute Curriculum Flow
+              </button>
+            </div>
+          </div>
+
+          <!-- Extra Demo Presets hidden in USER_TESTING mode -->
+          <div id="editor-demo-presets-card" class="hidden bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-2">
+            <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Additional Demo Presets</div>
+            <div class="grid grid-cols-1 gap-1.5 text-xs">
+              <button onclick="applyPresetReform('ADD_NETWORKS_LINALG')" class="text-left px-3 py-2 rounded-lg bg-slate-50 hover:bg-emerald-50 border border-slate-200 font-medium text-slate-800">
+                ➕ <strong>Fill Missing Core Gaps:</strong> Add <code class="text-emerald-700">FM118 Linear Algebra</code> (Sem 2) &amp; <code class="text-emerald-700">CS2005 Computer Networks</code> (Sem 4)
+              </button>
+              <button onclick="applyPresetReform('MERGE_CRYPTO')" class="text-left px-3 py-2 rounded-lg bg-slate-50 hover:bg-amber-50 border border-slate-200 font-medium text-slate-800">
+                🔗 <strong>Eliminate 70% Crypto Redundancy:</strong> Retire duplicate <code class="text-rose-700">CS4101 Crypto &amp; Blockchain</code> (Sem 5) &amp; consolidate into <code class="text-teal-700">CS3105</code>
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Right Column (7 cols): Live Ripple-Effect & Clash Check -->
+        <div class="lg:col-span-7 space-y-4">
+          <div class="bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-4">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-2.5">
+              <div>
+                <span class="text-[10px] font-bold uppercase tracking-wider text-teal-700">Live Impact Check</span>
+                <h3 class="text-base font-bold text-slate-900">Did Your Edit Fix or Break Anything?</h3>
+              </div>
+              <span id="mutation-count-badge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700">0 Active Edits (Baseline)</span>
+            </div>
+
+            <!-- 4 Delta KPI Cards -->
+            <div id="ripple-kpi-cards" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5"></div>
+
+            <!-- Active Change Log -->
+            <div id="mutation-log-panel" class="space-y-1.5"></div>
+
+            <!-- Live Sequencing Clashes & Orphaned Prerequisites Alert Panel -->
+            <div id="ripple-clashes-panel" class="space-y-2"></div>
+
+            <!-- Collapsed Semester Load Shift & Major Pathway Diff Table -->
+            <details id="editor-secondary-metrics-accordion" class="border-t border-slate-100 pt-3">
+              <summary class="cursor-pointer text-xs font-bold text-slate-700 hover:text-teal-700 flex items-center justify-between select-none py-1">
+                <span>📊 View Detailed Semester Load &amp; Major Pathway Validity Diff Table</span>
+                <span class="text-[11px] text-teal-700">Expand ▾</span>
+              </summary>
+              <div class="space-y-4 pt-3">
+                <div class="space-y-1.5">
+                  <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Semester Course Distribution &amp; Choice Ratio (Sem 1–7)</div>
+                  <div id="ripple-sem-distribution" class="grid grid-cols-7 gap-2"></div>
+                </div>
+
+                <div class="space-y-1.5 pt-2 border-t border-slate-100">
+                  <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500">Major Pathway Validity: Baseline vs. Modified Curriculum</div>
+                  <div class="overflow-x-auto custom-scroll">
+                    <table class="w-full text-left border-collapse text-xs">
+                      <thead>
+                        <tr class="border-b border-slate-200 text-[10px] uppercase tracking-wider text-slate-500 bg-slate-50">
+                          <th class="py-2 px-2.5">Major Track</th>
+                          <th class="py-2 px-2 text-center">Courses (S4–S7)</th>
+                          <th class="py-2 px-2 text-center">Baseline Valid Paths</th>
+                          <th class="py-2 px-2 text-center">New Valid Paths</th>
+                          <th class="py-2 px-2 text-center">Net Change (Δ)</th>
+                          <th class="py-2 px-2.5">Structural Status &amp; Cause</th>
+                        </tr>
+                      </thead>
+                      <tbody id="ripple-major-diff-tbody" class="divide-y divide-slate-100"></tbody>
+                    </table>
+                  </div>
+                </div>
+              </div>
+            </details>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Subtle Footer with Profile / Visibility Config Switcher -->
+  <footer class="max-w-[1600px] w-full mx-auto px-4 py-3 border-t border-slate-200/80 text-[11px] text-slate-500 flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+    <div>
+      <strong>Note on Inferred Labels:</strong> Course titles, credits, and solid prerequisite links come from course syllabi. Badges marked <span class="px-1.5 py-0.2 rounded bg-amber-100 text-amber-900 font-semibold">Inferred</span> (topic links, Bloom B1–B6, mastery M1–M4, and career mappings) are derived by the pipeline.
+    </div>
+    <div class="flex items-center gap-2 shrink-0">
+      <span>UI Profile: <strong id="footer-ui-mode-label" class="text-slate-800">User-Testing (Streamlined)</strong></span>
+      <button onclick="toggleUIMode()" class="px-2 py-0.5 rounded bg-slate-200 hover:bg-slate-300 text-slate-800 font-semibold">
+        Switch to Full Maintainer View
+      </button>
+    </div>
+  </footer>
+  <script>
+    const BASELINE_DATA = __APP_DATA_JSON__;
+    let APP_DATA = JSON.parse(JSON.stringify(BASELINE_DATA));
+    let MUTATION_LOG = [];
+
+    // ==================== VISIBILITY CONFIGURATION (USER_TESTING vs FULL_MAINTAINER) ====================
+    const VISIBILITY_PRESETS = {
+      USER_TESTING: {
+        modeName: "User-Testing (Streamlined)",
+        showHeaderInventory: false,
+        showMapMaintainerRow: false,
+        showImplicitArrowsDefault: false,
+        collapseDrawerSecondary: true,
+        showDrawerSemMove: false,
+        keystoneExplicitOnlyNoSem1: true,
+        hideSpiral7ColTimelines: true,
+        hideEmptyOrphansInAudit: true,
+        sortAuditBySeverityNoId: true,
+        hideDirectRepairInViewMode: true,
+        collapseSkillCourseChips: true,
+        showPedagogySummaryStrip: false,
+        hideGeneratedProjectIdea: true,
+        collapseDynamicFinder: true,
+        showFrameworkTab: false,
+        showTab7CombinatoricsAndSliders: false,
+        showOnlySkillGapsDefault: true,
+        showDemoReformPresets: false,
+        collapseEditorSecondaryTables: true
+      },
+      FULL_MAINTAINER: {
+        modeName: "Full Maintainer (All Panels)",
+        showHeaderInventory: true,
+        showMapMaintainerRow: true,
+        showImplicitArrowsDefault: true,
+        collapseDrawerSecondary: false,
+        showDrawerSemMove: true,
+        keystoneExplicitOnlyNoSem1: false,
+        hideSpiral7ColTimelines: false,
+        hideEmptyOrphansInAudit: false,
+        sortAuditBySeverityNoId: false,
+        hideDirectRepairInViewMode: false,
+        collapseSkillCourseChips: false,
+        showPedagogySummaryStrip: true,
+        hideGeneratedProjectIdea: false,
+        collapseDynamicFinder: false,
+        showFrameworkTab: true,
+        showTab7CombinatoricsAndSliders: true,
+        showOnlySkillGapsDefault: false,
+        showDemoReformPresets: true,
+        collapseEditorSecondaryTables: false
+      }
+    };
+
+    const urlParams = new URLSearchParams(window.location.search);
+    let currentUIMode = urlParams.get('mode') === 'full' ? 'FULL_MAINTAINER' : 'USER_TESTING';
+    let UI_CONFIG = VISIBILITY_PRESETS[currentUIMode];
+    let showAllPlanSkills = false;
+    let expandedSkillRows = new Set();
+
+    function applyUIConfigDOM() {
+      UI_CONFIG = VISIBILITY_PRESETS[currentUIMode];
+      const inv = document.getElementById('header-inventory-counters');
+      if (inv) inv.className = UI_CONFIG.showHeaderInventory ? 'flex items-center gap-2 bg-slate-800/90 px-2.5 py-1.5 rounded-lg border border-slate-700' : 'hidden';
+
+      const mapMaint = document.getElementById('map-maintainer-controls');
+      if (mapMaint) mapMaint.className = UI_CONFIG.showMapMaintainerRow ? 'flex flex-col md:flex-row md:items-center justify-between gap-2 pt-2 border-t border-slate-100 text-xs' : 'hidden';
+
+      const impToggle = document.getElementById('toggle-implicit-edges');
+      if (impToggle) impToggle.checked = UI_CONFIG.showImplicitArrowsDefault;
+
+      const fwBtn = document.getElementById('tab-btn-framework');
+      if (fwBtn) {
+        if (UI_CONFIG.showFrameworkTab) fwBtn.classList.remove('hidden');
+        else fwBtn.classList.add('hidden');
+      }
+
+      const pedStrip = document.getElementById('pedagogy-summary-grid');
+      if (pedStrip) pedStrip.className = UI_CONFIG.showPedagogySummaryStrip ? 'grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2.5 mt-3 pt-3 border-t border-slate-100' : 'hidden';
+
+      const finderAcc = document.getElementById('coteach-finder-accordion');
+      if (finderAcc) {
+        if (UI_CONFIG.collapseDynamicFinder) finderAcc.removeAttribute('open');
+        else finderAcc.setAttribute('open', 'open');
+      }
+
+      const tab7Comb = document.getElementById('tab7-maintainer-combinatorics');
+      if (tab7Comb) tab7Comb.className = UI_CONFIG.showTab7CombinatoricsAndSliders ? 'space-y-3 pt-3 border-t border-slate-100' : 'hidden';
+
+      const demoCard = document.getElementById('editor-demo-presets-card');
+      if (demoCard) demoCard.className = UI_CONFIG.showDemoReformPresets ? 'bg-white rounded-xl border border-slate-200 p-4 shadow-sm space-y-2' : 'hidden';
+
+      const edSecAcc = document.getElementById('editor-secondary-metrics-accordion');
+      if (edSecAcc) {
+        if (UI_CONFIG.collapseEditorSecondaryTables) edSecAcc.removeAttribute('open');
+        else edSecAcc.setAttribute('open', 'open');
+      }
+
+      const modePill = document.getElementById('version-mode-pill');
+      if (modePill) modePill.textContent = currentUIMode === 'USER_TESTING' ? 'v2.1 User-Testing' : 'v2.1 Full Maintainer';
+
+      const footerLbl = document.getElementById('footer-ui-mode-label');
+      if (footerLbl) footerLbl.textContent = UI_CONFIG.modeName;
+
+      showAllPlanSkills = !UI_CONFIG.showOnlySkillGapsDefault;
+    }
+
+    function toggleUIMode() {
+      currentUIMode = currentUIMode === 'USER_TESTING' ? 'FULL_MAINTAINER' : 'USER_TESTING';
+      applyUIConfigDOM();
+      refreshAllViews();
+      if (selectedCourseId && COURSE_MAP[selectedCourseId]) renderCourseInspector(COURSE_MAP[selectedCourseId]);
+      showToast('Switched to ' + UI_CONFIG.modeName);
+    }
+
+    // Track Colors: Note that CSAI uses Royal Blue so Indigo is reserved strictly for Selected / Explicit Links
+    const TRACK_META = {
+      FOUND: { name: "Freshmore Foundation", short: "Foundation", bg: "bg-slate-50", border: "border-slate-300", badge: "bg-slate-700 text-white", dot: "bg-slate-600" },
+      CSAI:  { name: "Computer Science & AI", short: "CS & AI", bg: "bg-blue-50/50", border: "border-blue-200", badge: "bg-blue-700 text-white", dot: "bg-blue-600" },
+      DSEB:  { name: "Data Sci, Econ & Business", short: "DSEB", bg: "bg-sky-50/50", border: "border-sky-200", badge: "bg-sky-600 text-white", dot: "bg-sky-600" },
+      RCPS:  { name: "Robotics & Cyber-Physical", short: "RCPS", bg: "bg-orange-50/50", border: "border-orange-200", badge: "bg-orange-600 text-white", dot: "bg-orange-500" },
+      BSE:   { name: "Biological Systems Eng", short: "BSE", bg: "bg-emerald-50/50", border: "border-emerald-200", badge: "bg-emerald-600 text-white", dot: "bg-emerald-600" },
+      ETHUM: { name: "Entrepreneurship & Humanities", short: "ET & Hum", bg: "bg-pink-50/50", border: "border-pink-200", badge: "bg-pink-600 text-white", dot: "bg-pink-500" }
+    };
+
+    const BLOOM_DISPLAY = {
+      "L1-L2": "B1–B2 Foundational",
+      "L3-L4": "B3–B4 Applied",
+      "L5-L6": "B5–B6 Advanced"
+    };
+    const BLOOM_SHORT = {
+      "L1-L2": "B1–B2",
+      "L3-L4": "B3–B4",
+      "L5-L6": "B5–B6"
+    };
+
+    let COURSE_MAP = {};
+    let DOWNSTREAM_EXPLICIT = {};
+    let DOWNSTREAM_IMPLICIT = {};
+
+    function rebuildGraphIndices() {
+      COURSE_MAP = {};
+      DOWNSTREAM_EXPLICIT = {};
+      DOWNSTREAM_IMPLICIT = {};
+      APP_DATA.courses.forEach(c => {
+        COURSE_MAP[c.id] = c;
+        DOWNSTREAM_EXPLICIT[c.id] = [];
+        DOWNSTREAM_IMPLICIT[c.id] = [];
+      });
+      APP_DATA.courses.forEach(c => {
+        (c.explicit_prereqs || []).forEach(p => {
+          if (DOWNSTREAM_EXPLICIT[p]) DOWNSTREAM_EXPLICIT[p].push(c.id);
+        });
+        (c.implicit_prereqs || []).forEach(p => {
+          if (DOWNSTREAM_IMPLICIT[p]) DOWNSTREAM_IMPLICIT[p].push(c.id);
+        });
+      });
+    }
+    rebuildGraphIndices();
+
+    let activeTab = 'map';
+    let currentTrackFilter = 'ALL';
+    let currentSearchQuery = '';
+    let selectedCourseId = '';
+    let hoveredCourseId = '';
+    let selectedThreadId = '';
+    let isInspectorOpen = false;
+    let openSpiralAccordions = new Set([1]);
+
+    function showToast(msg) {
+      const box = document.getElementById('toast-box');
+      const txt = document.getElementById('toast-text');
+      if (!box || !txt) return;
+      txt.textContent = msg;
+      box.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => box.classList.add('hidden'), 3000);
+    }
+
+    function switchTab(tabId) {
+      activeTab = tabId;
+      ['map', 'spirals', 'gaps', 'skills', 'collab', 'framework', 'pathways', 'editor'].forEach(id => {
+        const sec = document.getElementById('view-' + id);
+        const btn = document.getElementById('tab-btn-' + id);
+        if (!sec || !btn) return;
+        const hideFw = (id === 'framework' && !UI_CONFIG.showFrameworkTab);
+        if (id === tabId) {
+          sec.classList.remove('hidden');
+          btn.className = 'tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all whitespace-nowrap bg-teal-600 text-white shadow-sm';
+        } else {
+          sec.classList.add('hidden');
+          if (hideFw) {
+            btn.className = 'hidden';
+          } else {
+            btn.className = id === 'editor'
+              ? 'tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all whitespace-nowrap text-emerald-300 hover:text-white hover:bg-slate-800 border border-emerald-500/30 bg-emerald-500/10'
+              : 'tab-btn px-3 py-1.5 rounded-lg text-xs font-semibold transition-all whitespace-nowrap text-slate-300 hover:text-white hover:bg-slate-800';
+          }
+        }
+      });
+      if (tabId === 'map') setTimeout(drawMapEdges, 50);
+    }
+
+    function toggleInspectorDrawer(forceOpen) {
+      if (typeof forceOpen === 'boolean') isInspectorOpen = forceOpen;
+      else isInspectorOpen = !isInspectorOpen;
+
+      const swimlaneCol = document.getElementById('swimlane-col-wrapper');
+      const inspectorEl = document.getElementById('course-inspector');
+      const toggleBtn = document.getElementById('toggle-inspector-btn');
+
+      if (isInspectorOpen) {
+        swimlaneCol.className = 'lg:col-span-8 xl:col-span-9 bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden transition-all duration-200';
+        inspectorEl.classList.remove('hidden');
+        if (toggleBtn) {
+          toggleBtn.textContent = '⇥ Hide Drawer';
+          toggleBtn.className = 'px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-teal-700 hover:bg-teal-800 text-white shadow-sm';
+        }
+      } else {
+        swimlaneCol.className = 'lg:col-span-12 bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden transition-all duration-200';
+        inspectorEl.classList.add('hidden');
+        if (toggleBtn) {
+          toggleBtn.textContent = '⇤ Open Course Drawer';
+          toggleBtn.className = 'px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-900 text-white shadow-sm';
+        }
+      }
+      setTimeout(drawMapEdges, 50);
+    }
+
+    function setTrackFilter(track) {
+      currentTrackFilter = track;
+      document.querySelectorAll('.track-pill').forEach(btn => {
+        if (btn.getAttribute('data-track') === track) {
+          btn.classList.add('ring-2', 'ring-offset-1', 'ring-slate-900', 'font-bold');
+        } else {
+          btn.classList.remove('ring-2', 'ring-offset-1', 'ring-slate-900', 'font-bold');
+        }
+      });
+      renderMapColumns();
+    }
+
+    function handleMapSearch(val) {
+      currentSearchQuery = (val || '').trim().toLowerCase();
+      renderMapColumns();
+    }
+
+    function clearMapSearch() {
+      const inp = document.getElementById('map-search');
+      if (inp) inp.value = '';
+      currentSearchQuery = '';
+      renderMapColumns();
+    }
+
+    function selectCompoundingThread(threadVal) {
+      selectedThreadId = threadVal ? parseInt(threadVal, 10) : '';
+      if (selectedThreadId) selectedCourseId = '';
+      renderMapColumns();
+    }
+
+    function resetMapSelection() {
+      selectedCourseId = '';
+      hoveredCourseId = '';
+      selectedThreadId = '';
+      const sel = document.getElementById('thread-select');
+      if (sel) sel.value = '';
+      toggleInspectorDrawer(false);
+      renderMapColumns();
+      renderCourseInspector(null);
+    }
+
+    function getTransitiveAncestors(courseId, includeImplicit) {
+      const visited = new Set();
+      const queue = [courseId];
+      while (queue.length > 0) {
+        const curr = queue.shift();
+        const c = COURSE_MAP[curr];
+        if (!c) continue;
+        const parents = includeImplicit
+          ? [...(c.explicit_prereqs || []), ...(c.implicit_prereqs || [])]
+          : [...(c.explicit_prereqs || [])];
+        parents.forEach(p => {
+          if (COURSE_MAP[p] && !visited.has(p)) {
+            visited.add(p);
+            queue.push(p);
+          }
+        });
+      }
+      return visited;
+    }
+
+    function getTransitiveDescendants(courseId, includeImplicit) {
+      const visited = new Set();
+      const queue = [courseId];
+      while (queue.length > 0) {
+        const curr = queue.shift();
+        const children = includeImplicit
+          ? [...(DOWNSTREAM_EXPLICIT[curr] || []), ...(DOWNSTREAM_IMPLICIT[curr] || [])]
+          : [...(DOWNSTREAM_EXPLICIT[curr] || [])];
+        children.forEach(ch => {
+          if (COURSE_MAP[ch] && !visited.has(ch)) {
+            visited.add(ch);
+            queue.push(ch);
+          }
+        });
+      }
+      return visited;
+    }
+
+    function getSameSemCollabPartners(courseId) {
+      const partners = new Set();
+      APP_DATA.collab_bridges.forEach(b => {
+        if (b.courses.includes(courseId)) {
+          b.courses.forEach(cid => {
+            if (cid !== courseId && COURSE_MAP[cid]) partners.add(cid);
+          });
+        }
+      });
+      return partners;
+    }
+
+    function handleCardHover(courseId) {
+      if (selectedCourseId || selectedThreadId) return;
+      hoveredCourseId = courseId || '';
+      drawMapEdges();
+    }
+
+    function selectCourseNode(courseId) {
+      if (selectedCourseId === courseId) {
+        resetMapSelection();
+        return;
+      }
+      selectedCourseId = courseId;
+      hoveredCourseId = '';
+      selectedThreadId = '';
+      const sel = document.getElementById('thread-select');
+      if (sel) sel.value = '';
+
+      const c = COURSE_MAP[courseId];
+      toggleInspectorDrawer(true);
+      renderMapColumns();
+      renderCourseInspector(c);
+    }
+
+    function jumpToCourseOnMap(courseId) {
+      if (!COURSE_MAP[courseId]) {
+        showToast('Course is currently removed from active catalog');
+        return;
+      }
+      if (activeTab !== 'map') switchTab('map');
+      currentTrackFilter = 'ALL';
+      currentSearchQuery = '';
+      const inp = document.getElementById('map-search');
+      if (inp) inp.value = '';
+      selectCourseNode(courseId);
+      setTimeout(() => {
+        const el = document.getElementById('course-card-' + courseId);
+        if (el) el.scrollIntoView({ behavior: 'smooth', block: 'nearest', inline: 'center' });
+      }, 80);
+    }
+
+    function openCourseInEditor(courseId) {
+      switchTab('editor');
+      const sel = document.getElementById('mut-course-select');
+      if (sel && COURSE_MAP[courseId]) {
+        sel.value = courseId;
+        populateMutationForm(courseId);
+      }
+    }
+
+    function renderMapColumns() {
+      const grid = document.getElementById('swimlane-grid');
+      if (!grid) return;
+
+      const flaggedOnly = UI_CONFIG.showMapMaintainerRow && (document.getElementById('toggle-flagged-only')?.checked || false);
+      const detailedCards = UI_CONFIG.showMapMaintainerRow && (document.getElementById('toggle-detailed-cards')?.checked || false);
+      const expandAll116 = UI_CONFIG.showMapMaintainerRow && (document.getElementById('toggle-expand-116')?.checked || false);
+      const showImplicit = document.getElementById('toggle-implicit-edges')?.checked || false;
+
+      let ancestors = new Set();
+      let descendants = new Set();
+      let collabs = new Set();
+      if (selectedCourseId && COURSE_MAP[selectedCourseId]) {
+        ancestors = getTransitiveAncestors(selectedCourseId, showImplicit);
+        descendants = getTransitiveDescendants(selectedCourseId, showImplicit);
+        collabs = getSameSemCollabPartners(selectedCourseId);
+      }
+
+      let html = '';
+      for (let sem = 1; sem <= 7; sem++) {
+        const semTag = 'Sem ' + sem;
+        const semCourses = [];
+        APP_DATA.courses.forEach(c => {
+          if (currentTrackFilter !== 'ALL' && c.track !== currentTrackFilter) return;
+          const hasClash = (c.explicit_prereqs || []).some(pid => COURSE_MAP[pid] && COURSE_MAP[pid].sem >= c.sem);
+          const hasAudit = (c.audit_flags && c.audit_flags.length > 0) || (c.ghost_prereqs && c.ghost_prereqs.length > 0) || hasClash;
+          if (flaggedOnly && !hasAudit) return;
+          if (currentSearchQuery) {
+            const hay = `${c.code} ${c.title} ${c.instructor || ''} ${(c.concepts || []).join(' ')} ${(c.tools || []).join(' ')}`.toLowerCase();
+            if (!hay.includes(currentSearchQuery)) return;
+          }
+          if (!expandAll116) {
+            if (c.sem === sem) semCourses.push({ ...c, _cardDomId: c.id, _dupLabel: '' });
+          } else {
+            const matchingFiles = (c.files || []).filter(fn => fn.startsWith(semTag + '/'));
+            if (matchingFiles.length === 0 && c.sem === sem) {
+              semCourses.push({ ...c, _cardDomId: c.id, _dupLabel: '' });
+            } else {
+              matchingFiles.forEach((fn, fIdx) => {
+                const isPrimary = (c.sem === sem && fIdx === 0);
+                const domId = isPrimary ? c.id : `${c.id}_dup_${sem}_${fIdx}`;
+                const dupLabel = isPrimary ? '' : (c.sem !== sem ? `Dual S${c.sem}/S${sem}` : 'Dup File');
+                semCourses.push({ ...c, _cardDomId: domId, _dupLabel: dupLabel });
+              });
+            }
+          }
+        });
+
+        html += `
+          <div class="flex flex-col space-y-2">
+            <div class="bg-slate-900 text-white rounded-lg px-2.5 py-1.5 flex items-center justify-between shadow-sm">
+              <span class="text-xs font-extrabold">Semester ${sem}</span>
+              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-800 text-teal-300 border border-slate-700">${semCourses.length}</span>
+            </div>
+            <div class="space-y-2">
+        `;
+
+        semCourses.forEach(c => {
+          const tm = TRACK_META[c.track] || TRACK_META.FOUND;
+          const isSelected = selectedCourseId === c.id;
+          const isAncestor = ancestors.has(c.id);
+          const isDescendant = descendants.has(c.id);
+          const isCollab = collabs.has(c.id);
+          const inThread = selectedThreadId && c.threads && c.threads.includes(selectedThreadId);
+          const hasClash = (c.explicit_prereqs || []).some(pid => COURSE_MAP[pid] && COURSE_MAP[pid].sem >= c.sem);
+
+          let ringClass = `${tm.border} ${tm.bg}`;
+          let opacityClass = 'opacity-100';
+
+          if (selectedCourseId) {
+            if (isSelected) {
+              ringClass = 'border-indigo-600 bg-indigo-50 ring-2 ring-indigo-600 shadow-md';
+            } else if (isAncestor) {
+              ringClass = 'border-amber-500 bg-amber-50/70 ring-2 ring-amber-400';
+            } else if (isDescendant) {
+              ringClass = 'border-emerald-500 bg-emerald-50/70 ring-2 ring-emerald-400';
+            } else if (isCollab) {
+              ringClass = 'border-cyan-500 bg-cyan-50/70 ring-1 ring-cyan-400';
+            } else {
+              opacityClass = 'opacity-30 hover:opacity-75';
+            }
+          } else if (selectedThreadId) {
+            if (inThread) {
+              ringClass = 'border-indigo-600 bg-indigo-50/80 ring-2 ring-indigo-500 shadow-sm';
+            } else {
+              opacityClass = 'opacity-25 hover:opacity-70';
+            }
+          }
+
+          html += `
+            <div id="course-card-${c._cardDomId}"
+                 onmouseenter="handleCardHover('${c.id}')"
+                 onmouseleave="handleCardHover('')"
+                 onclick="selectCourseNode('${c.id}')"
+                 class="course-card cursor-pointer rounded-xl border p-2.5 select-none ${ringClass} ${opacityClass}">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${tm.badge}">${c.code}</span>
+                <div class="flex items-center gap-1">
+                  ${hasClash ? `<span class="text-[9px] font-extrabold px-1 py-0.5 rounded bg-rose-600 text-white" title="Sequencing Clash">⚡Clash</span>` : ''}
+                  ${c._dupLabel ? `<span class="text-[9px] font-bold px-1 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300">${c._dupLabel}</span>` : ''}
+                  ${(c.all_sems && c.all_sems.length > 1 && !c._dupLabel) ? `<span class="text-[9px] font-semibold px-1 py-0.5 rounded bg-slate-200 text-slate-700">${c.all_sems.map(s=>s.replace('Sem ','S')).join('/')}</span>` : ''}
+                  <span class="text-[9px] font-bold px-1 py-0.5 rounded bg-white/80 text-slate-600 border border-slate-200" title="Inferred Bloom Tier">${BLOOM_SHORT[c.bloom] || c.bloom}</span>
+                </div>
+              </div>
+              <div class="text-xs font-bold text-slate-900 leading-snug mt-1">${c.title}</div>
+              ${c._mutated ? `<div class="mt-1"><span class="text-[9px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300">✨ ${c._mutated}</span></div>` : ''}
+              ${detailedCards ? `
+                <div class="mt-1.5 pt-1.5 border-t border-slate-200/70 space-y-1 text-[10px] text-slate-600">
+                  <div class="truncate"><strong>Concepts:</strong> ${(c.concepts || []).slice(0, 2).join('; ')}</div>
+                </div>
+              ` : ''}
+            </div>
+          `;
+        });
+
+        html += `</div></div>`;
+      }
+
+      grid.innerHTML = html;
+      setTimeout(drawMapEdges, 30);
+    }
+
+    function drawMapEdges() {
+      const svg = document.getElementById('dag-edges-svg');
+      const container = document.getElementById('swimlane-scroll-container');
+      const grid = document.getElementById('swimlane-grid');
+      if (!svg || !container || !grid) return;
+
+      svg.setAttribute('width', grid.scrollWidth);
+      svg.setAttribute('height', grid.scrollHeight);
+
+      const focusId = selectedCourseId || hoveredCourseId;
+      if (!focusId && !selectedThreadId) {
+        svg.innerHTML = '';
+        return;
+      }
+
+      const showImplicit = document.getElementById('toggle-implicit-edges')?.checked || false;
+      const cRect = container.getBoundingClientRect();
+      const scrollLeft = container.scrollLeft;
+      const scrollTop = container.scrollTop;
+
+      const edgesToDraw = [];
+      if (focusId && COURSE_MAP[focusId]) {
+        const ancestors = getTransitiveAncestors(focusId, showImplicit);
+        const descendants = getTransitiveDescendants(focusId, showImplicit);
+        const relSet = new Set([focusId, ...ancestors, ...descendants]);
+
+        APP_DATA.courses.forEach(c => {
+          if (!relSet.has(c.id)) return;
+          (c.explicit_prereqs || []).forEach(p => {
+            if (relSet.has(p) && COURSE_MAP[p]) {
+              const isClash = COURSE_MAP[p].sem >= c.sem;
+              edgesToDraw.push({ from: p, to: c.id, type: isClash ? 'clash' : 'explicit' });
+            }
+          });
+          if (showImplicit) {
+            (c.implicit_prereqs || []).forEach(p => {
+              if (relSet.has(p) && COURSE_MAP[p]) {
+                edgesToDraw.push({ from: p, to: c.id, type: 'implicit' });
+              }
+            });
+          }
+        });
+      } else if (selectedThreadId) {
+        const threadSet = new Set(APP_DATA.courses.filter(c => c.threads && c.threads.includes(selectedThreadId)).map(c => c.id));
+        APP_DATA.courses.forEach(c => {
+          if (!threadSet.has(c.id)) return;
+          (c.explicit_prereqs || []).forEach(p => {
+            if (threadSet.has(p)) edgesToDraw.push({ from: p, to: c.id, type: 'explicit' });
+          });
+          if (showImplicit) {
+            (c.implicit_prereqs || []).forEach(p => {
+              if (threadSet.has(p)) edgesToDraw.push({ from: p, to: c.id, type: 'implicit' });
+            });
+          }
+        });
+      }
+
+      let paths = `
+        <defs>
+          <marker id="arrow-exp" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+            <polygon points="0 0, 7 3.5, 0 7" fill="#4f46e5" />
+          </marker>
+          <marker id="arrow-imp" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+            <polygon points="0 0, 7 3.5, 0 7" fill="#d97706" />
+          </marker>
+          <marker id="arrow-clash" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto">
+            <polygon points="0 0, 7 3.5, 0 7" fill="#e11d48" />
+          </marker>
+        </defs>
+      `;
+
+      edgesToDraw.forEach(e => {
+        const elFrom = document.getElementById('course-card-' + e.from);
+        const elTo = document.getElementById('course-card-' + e.to);
+        if (!elFrom || !elTo) return;
+
+        const r1 = elFrom.getBoundingClientRect();
+        const r2 = elTo.getBoundingClientRect();
+
+        const x1 = r1.right - cRect.left + scrollLeft;
+        const y1 = r1.top + r1.height / 2 - cRect.top + scrollTop;
+        const x2 = r2.left - cRect.left + scrollLeft;
+        const y2 = r2.top + r2.height / 2 - cRect.top + scrollTop;
+
+        const dx = Math.max(40, Math.abs(x2 - x1) * 0.45);
+        const d = `M ${x1} ${y1} C ${x1 + dx} ${y1}, ${x2 - dx} ${y2}, ${x2} ${y2}`;
+
+        if (e.type === 'clash') {
+          paths += `<path d="${d}" fill="none" stroke="#e11d48" stroke-width="2.5" marker-end="url(#arrow-clash)" opacity="0.95" />`;
+        } else if (e.type === 'explicit') {
+          paths += `<path d="${d}" fill="none" stroke="#4f46e5" stroke-width="2" marker-end="url(#arrow-exp)" opacity="0.88" />`;
+        } else {
+          paths += `<path d="${d}" fill="none" stroke="#d97706" stroke-width="1.6" stroke-dasharray="5,4" marker-end="url(#arrow-imp)" opacity="0.75" />`;
+        }
+      });
+
+      svg.innerHTML = paths;
+    }
+
+    function quickMoveCourseFromDrawer(courseId, newSem) {
+      const c = COURSE_MAP[courseId];
+      if (!c) return;
+      const oldSem = c.sem;
+      newSem = parseInt(newSem, 10);
+      if (oldSem === newSem) return;
+      c.sem = newSem;
+      c._mutated = `Moved S${oldSem}→S${newSem}`;
+      MUTATION_LOG.unshift({
+        type: 'MOVE',
+        courseId: courseId,
+        summary: `Moved ${c.code} (${c.title}) from Sem ${oldSem} → Sem ${newSem}`
+      });
+      refreshAllViews();
+      populateMutationDropdowns();
+      if (selectedCourseId === courseId) renderCourseInspector(c);
+      showToast(`Moved ${c.code} to Semester ${newSem}`);
+    }
+
+    function renderCourseInspector(course) {
+      const box = document.getElementById('inspector-content');
+      if (!box) return;
+      if (!course) {
+        box.innerHTML = `
+          <div class="text-center py-8 space-y-2">
+            <div class="text-xs font-bold uppercase tracking-wider text-teal-700">Course Details Drawer</div>
+            <p class="text-xs text-slate-500">Click any course card on the map to inspect its prerequisites, downstream unlocks, and core concepts.</p>
+          </div>
+        `;
+        return;
+      }
+
+      const tm = TRACK_META[course.track] || TRACK_META.FOUND;
+      const expDown = DOWNSTREAM_EXPLICIT[course.id] || [];
+      const impDown = DOWNSTREAM_IMPLICIT[course.id] || [];
+      const showImplicit = document.getElementById('toggle-implicit-edges')?.checked || false;
+      const collabBridges = APP_DATA.collab_bridges.filter(b => b.courses.includes(course.id));
+      const hasClash = (course.explicit_prereqs || []).some(pid => COURSE_MAP[pid] && COURSE_MAP[pid].sem >= course.sem);
+
+      const makeChip = (cid, colorCls) => {
+        const target = COURSE_MAP[cid];
+        if (!target) return `<span class="text-[10px] px-2 py-0.5 rounded bg-rose-100 text-rose-800">${cid} (Removed)</span>`;
+        return `<button onclick="selectCourseNode('${cid}')" class="text-[10px] font-semibold px-2 py-0.5 rounded border ${colorCls} hover:opacity-80" title="${target.title}">${target.code} (S${target.sem})</button>`;
+      };
+
+      const openSecAttr = UI_CONFIG.collapseDrawerSecondary ? '' : 'open';
+
+      box.innerHTML = `
+        <div class="space-y-3 text-xs">
+          <div class="flex items-start justify-between gap-2 border-b border-slate-100 pb-2.5">
+            <div>
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded ${tm.badge}">${course.code}</span>
+                <span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-slate-100 text-slate-700">Sem ${course.sem}</span>
+                <span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-amber-50 text-amber-900 border border-amber-200" title="Inferred from syllabus verbs">${BLOOM_DISPLAY[course.bloom] || course.bloom} (Inferred)</span>
+              </div>
+              <h3 class="text-sm font-extrabold text-slate-900 mt-1">${course.title}</h3>
+              <p class="text-[11px] text-slate-500">${course.credits} Credits · ${course.instructor || 'Faculty Team'}</p>
+            </div>
+            <button onclick="toggleInspectorDrawer(false)" class="px-2 py-1 rounded bg-slate-100 hover:bg-slate-200 text-slate-600 font-bold text-[11px]" title="Hide Drawer">⇥</button>
+          </div>
+
+          ${hasClash ? `
+            <div class="p-2.5 rounded-lg bg-rose-50 border border-rose-300 text-[11px] text-rose-900 flex items-center justify-between gap-2">
+              <span><strong>⚡ Prerequisite Clash:</strong> Requires a course scheduled in Sem ${course.sem} or later.</span>
+              <button onclick="openCourseInEditor('${course.id}')" class="px-2 py-1 rounded bg-rose-600 text-white font-bold text-[10px] shrink-0">Edit in Tab 8 →</button>
+            </div>
+          ` : ''}
+
+          ${UI_CONFIG.showDrawerSemMove ? `
+            <div class="p-2.5 rounded-lg bg-slate-50 border border-slate-200 flex items-center justify-between gap-2">
+              <span class="text-[11px] font-bold text-slate-700">Quick Move Semester:</span>
+              <select onchange="quickMoveCourseFromDrawer('${course.id}', this.value)" class="rounded border border-slate-300 px-2 py-1 bg-white font-bold text-slate-800 text-xs">
+                ${[1,2,3,4,5,6,7].map(s => `<option value="${s}" ${course.sem === s ? 'selected' : ''}>Semester ${s}</option>`).join('')}
+              </select>
+            </div>
+          ` : ''}
+
+          <!-- 1. Prerequisites (Always Open) -->
+          <div class="space-y-1.5">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Prerequisites Required (${(course.explicit_prereqs||[]).length})</div>
+            <div class="flex flex-wrap gap-1">
+              ${(course.explicit_prereqs||[]).length ? course.explicit_prereqs.map(id => makeChip(id, 'bg-indigo-50 text-indigo-800 border-indigo-200')).join('') : '<span class="text-[11px] text-slate-400 italic">None stated in syllabus</span>'}
+            </div>
+            ${showImplicit && (course.implicit_prereqs||[]).length ? `
+              <div class="text-[10px] font-semibold text-amber-800 pt-1">Inferred Topic Links (${course.implicit_prereqs.length}):</div>
+              <div class="flex flex-wrap gap-1">
+                ${course.implicit_prereqs.map(id => makeChip(id, 'bg-amber-50 text-amber-900 border-amber-200')).join('')}
+              </div>
+            ` : ''}
+          </div>
+
+          <!-- 2. Downstream Unlocks (Always Open) -->
+          <div class="space-y-1.5 pt-2 border-t border-slate-100">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Downstream Courses Unlocked (${expDown.length})</div>
+            <div class="flex flex-wrap gap-1">
+              ${expDown.length > 0
+                ? expDown.map(id => makeChip(id, 'bg-emerald-50 text-emerald-800 border-emerald-200')).join('')
+                : '<span class="text-[11px] text-slate-400 italic">No stated downstream dependents</span>'}
+            </div>
+            ${showImplicit && impDown.length > 0 ? `
+              <div class="text-[10px] font-semibold text-amber-800 pt-1">Inferred Downstream Links (${impDown.length}):</div>
+              <div class="flex flex-wrap gap-1">
+                ${impDown.map(id => makeChip(id, 'bg-amber-50 text-amber-900 border-amber-200')).join('')}
+              </div>
+            ` : ''}
+          </div>
+
+          <!-- 3. Core Concepts (Always Open) -->
+          <div class="space-y-1 pt-2 border-t border-slate-100">
+            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Core Concepts Taught</div>
+            <ul class="space-y-0.5 text-[11px] text-slate-700 list-disc pl-4">
+              ${(course.concepts || []).map(con => `<li>${con}</li>`).join('')}
+            </ul>
+          </div>
+
+          <!-- 4. Tools, Audit Notes & Studio Bridges (Collapsed by Default in User-Testing Mode) -->
+          <details ${openSecAttr} class="pt-2 border-t border-slate-100">
+            <summary class="cursor-pointer text-[11px] font-bold text-slate-600 hover:text-slate-900 flex items-center justify-between py-0.5 select-none">
+              <span>Tools &amp; Frameworks (${(course.tools || []).length})</span>
+              <span class="text-[10px] text-slate-400">▾</span>
+            </summary>
+            <div class="flex flex-wrap gap-1 pt-1.5">
+              ${(course.tools || []).map(t => `<span class="text-[10px] font-medium px-2 py-0.5 rounded bg-slate-100 text-slate-800 border border-slate-200">${t}</span>`).join('')}
+            </div>
+          </details>
+
+          ${((course.audit_flags && course.audit_flags.length > 0) || (course.ghost_prereqs && course.ghost_prereqs.length > 0)) ? `
+            <details ${openSecAttr} class="pt-2 border-t border-slate-100">
+              <summary class="cursor-pointer text-[11px] font-bold text-rose-700 hover:text-rose-900 flex items-center justify-between py-0.5 select-none">
+                <span>⚠ Syllabus Audit Notes (${(course.audit_flags||[]).length + (course.ghost_prereqs||[]).length})</span>
+                <span class="text-[10px] text-rose-400">▾</span>
+              </summary>
+              <div class="p-2 rounded-lg bg-rose-50 border border-rose-200 space-y-1 mt-1.5">
+                ${(course.ghost_prereqs || []).map(g => `<div class="text-[11px] text-rose-800">• Missing Prerequisite Course: ${g}</div>`).join('')}
+                ${(course.audit_flags || []).map(f => `<div class="text-[11px] text-rose-800">• ${f}</div>`).join('')}
+              </div>
+            </details>
+          ` : ''}
+
+          ${collabBridges.length ? `
+            <details ${openSecAttr} class="pt-2 border-t border-slate-100">
+              <summary class="cursor-pointer text-[11px] font-bold text-teal-800 hover:text-teal-950 flex items-center justify-between py-0.5 select-none">
+                <span>🤝 Same-Semester Studio Bridges (${collabBridges.length})</span>
+                <span class="text-[10px] text-teal-600">▾</span>
+              </summary>
+              <div class="space-y-1.5 mt-1.5">
+                ${collabBridges.map(b => `<div class="text-[11px] text-teal-950 bg-teal-50/70 p-2 rounded border border-teal-200"><strong>${b.title}:</strong> ${b.activity}</div>`).join('')}
+              </div>
+            </details>
+          ` : ''}
+        </div>
+      `;
+    }
+
+    // ==================== TAB 2: COMPACT BLOOM CHART, EXPLICIT KEYSTONES & 1-LINE SPIRALS ====================
+    function renderSpiralsTab() {
+      const bloomContainer = document.getElementById('bloom-progression-bars');
+      if (bloomContainer) {
+        let bHtml = '';
+        for (let sem = 1; sem <= 7; sem++) {
+          const semCourses = APP_DATA.courses.filter(c => c.sem === sem);
+          const total = semCourses.length || 1;
+          const l12 = semCourses.filter(c => c.bloom === 'L1-L2').length;
+          const l34 = semCourses.filter(c => c.bloom === 'L3-L4').length;
+          const p12 = Math.round((l12 / total) * 100);
+          const p34 = Math.round((l34 / total) * 100);
+          const p56 = Math.max(0, 100 - p12 - p34);
+
+          bHtml += `
+            <div class="flex items-center gap-2 text-xs">
+              <span class="w-12 font-bold text-slate-700 shrink-0">Sem ${sem}</span>
+              <div class="flex-1 h-4 rounded overflow-hidden flex bg-slate-100 border border-slate-200">
+                ${p12 > 0 ? `<div style="width:${p12}%" class="bg-sky-400 flex items-center justify-center text-[9px] font-bold text-slate-950">${p12 >= 15 ? p12+'%' : ''}</div>` : ''}
+                ${p34 > 0 ? `<div style="width:${p34}%" class="bg-teal-600 flex items-center justify-center text-[9px] font-bold text-white">${p34 >= 15 ? p34+'%' : ''}</div>` : ''}
+                ${p56 > 0 ? `<div style="width:${p56}%" class="bg-purple-600 flex items-center justify-center text-[9px] font-bold text-white">${p56 >= 15 ? p56+'%' : ''}</div>` : ''}
+              </div>
+              <span class="w-16 text-right text-[10px] text-slate-500 shrink-0">${semCourses.length} courses</span>
+            </div>
+          `;
+        }
+        bloomContainer.innerHTML = bHtml;
+      }
+
+      const keystoneGrid = document.getElementById('keystone-courses-grid');
+      if (keystoneGrid) {
+        const expOnly = UI_CONFIG.keystoneExplicitOnlyNoSem1;
+        const candidateCourses = expOnly
+          ? APP_DATA.courses.filter(c => c.sem >= 2)
+          : APP_DATA.courses;
+
+        const ranked = candidateCourses.map(c => {
+          const transDesc = getTransitiveDescendants(c.id, !expOnly).size;
+          return { course: c, transDesc };
+        }).filter(x => x.transDesc > 0).sort((a, b) => b.transDesc - a.transDesc || a.course.sem - b.course.sem).slice(0, 8);
+
+        keystoneGrid.innerHTML = ranked.map(item => {
+          const c = item.course;
+          const tm = TRACK_META[c.track] || TRACK_META.FOUND;
+          return `
+            <div onclick="jumpToCourseOnMap('${c.id}')" class="p-2.5 rounded-lg border ${tm.border} ${tm.bg} cursor-pointer hover:shadow-sm transition flex items-center justify-between gap-2">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${tm.badge}">${c.code} · Sem ${c.sem}</span>
+                </div>
+                <div class="text-xs font-bold text-slate-900 truncate mt-1">${c.title}</div>
+              </div>
+              <div class="text-right shrink-0">
+                <div class="text-sm font-extrabold text-slate-900">${item.transDesc}</div>
+                <div class="text-[10px] font-semibold text-slate-500">Unlocks</div>
+              </div>
+            </div>
+          `;
+        }).join('');
+      }
+
+      const threadsContainer = document.getElementById('spiral-threads-container');
+      if (threadsContainer) {
+        threadsContainer.innerHTML = APP_DATA.compounding_threads.map(t => {
+          const activeThreadCourses = APP_DATA.courses.filter(c => c.threads && c.threads.includes(t.id));
+          if (UI_CONFIG.hideSpiral7ColTimelines) {
+            return `
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-start gap-2.5 min-w-0">
+                  <span class="w-3 h-3 rounded-full shrink-0 mt-1" style="background:${t.color}"></span>
+                  <div>
+                    <h3 class="text-xs font-bold text-slate-900">${t.name} <span class="font-normal text-slate-500">(${activeThreadCourses.length} courses)</span></h3>
+                    <p class="text-[11px] text-slate-600 mt-0.5">${t.summary}</p>
+                  </div>
+                </div>
+                <button onclick="switchTab('map'); document.getElementById('thread-select').value='${t.id}'; selectCompoundingThread('${t.id}');" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-600 hover:bg-teal-700 text-white shrink-0 shadow-sm">
+                  Trace on Map →
+                </button>
+              </div>
+            `;
+          } else {
+            return `
+              <div class="p-3 rounded-xl bg-slate-50 border border-slate-200 space-y-2">
+                <div class="flex items-center justify-between">
+                  <h3 class="text-xs font-bold text-slate-900">${t.name}</h3>
+                  <button onclick="switchTab('map'); document.getElementById('thread-select').value='${t.id}'; selectCompoundingThread('${t.id}');" class="px-2.5 py-1 rounded text-xs font-semibold bg-teal-600 text-white">Trace on Map →</button>
+                </div>
+                <p class="text-[11px] text-slate-600">${t.summary}</p>
+              </div>
+            `;
+          }
+        }).join('');
+      }
+    }
+
+    // ==================== TAB 3: AUDIT (HIDE EMPTY ORPHANS, SORT BY SEVERITY, VIEW-MODE SAFE) ====================
+    function computeLiveTopologicalAudit() {
+      const clashes = [];
+      const orphans = [];
+
+      APP_DATA.courses.forEach(c => {
+        (c.explicit_prereqs || []).forEach(pid => {
+          const p = COURSE_MAP[pid];
+          if (!p) {
+            orphans.push({ course: c, missingId: pid, type: 'Explicit' });
+          } else if (p.sem >= c.sem) {
+            clashes.push({
+              prereq: p,
+              target: c,
+              type: 'Explicit',
+              desc: `${c.code} (${c.title}, Sem ${c.sem}) requires ${p.code} (${p.title}, scheduled in Sem ${p.sem})`
+            });
+          }
+        });
+      });
+
+      return { clashes, orphans };
+    }
+
+    function renderAuditFindings() {
+      const liveBox = document.getElementById('live-topological-audit-box');
+      const { clashes, orphans } = computeLiveTopologicalAudit();
+
+      if (liveBox) {
+        const orphanCountText = (UI_CONFIG.hideEmptyOrphansInAudit && orphans.length === 0)
+          ? ''
+          : ` · ${orphans.length} Orphaned Prerequisites`;
+
+        liveBox.innerHTML = `
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 pb-3 border-b border-slate-100">
+            <div>
+              <div class="flex items-center gap-2">
+                <span class="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded ${clashes.length + orphans.length === 0 ? 'bg-emerald-100 text-emerald-800' : 'bg-rose-100 text-rose-800'}">
+                  Prerequisite Order Check
+                </span>
+                <span class="text-xs font-bold text-slate-900">${clashes.length} Active Sequencing Clashes${orphanCountText}</span>
+              </div>
+              <p class="text-xs text-slate-500 mt-0.5">Verifies that every syllabus-stated prerequisite course is scheduled in an earlier semester.</p>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <button onclick="switchTab('editor');" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-teal-50 hover:bg-teal-100 text-teal-800 border border-teal-200">
+                Fix Clashes in Editor (Tab 8) →
+              </button>
+            </div>
+          </div>
+          <div class="pt-3 grid grid-cols-1 md:grid-cols-2 gap-2">
+            ${clashes.length === 0 && orphans.length === 0 ? `
+              <div class="col-span-2 p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 font-semibold">
+                ✅ Zero active prerequisite sequencing clashes! Every course's prerequisites are scheduled in strictly earlier semesters.
+              </div>
+            ` : ''}
+            ${clashes.map(cl => `
+              <div class="p-2.5 rounded-lg bg-rose-50 border border-rose-200 flex items-center justify-between gap-2 text-xs">
+                <div>
+                  <span class="font-bold text-rose-800">⚡ Sequencing Clash:</span>
+                  <span class="text-rose-900">${cl.desc}</span>
+                </div>
+                ${UI_CONFIG.hideDirectRepairInViewMode ? `
+                  <button onclick="openCourseInEditor('${cl.prereq.id}')" class="px-2 py-1 rounded bg-white hover:bg-rose-100 text-rose-800 border border-rose-300 font-bold text-[10px] shrink-0">
+                    Open in Tab 8 →
+                  </button>
+                ` : `
+                  <button onclick="quickMoveCourseFromDrawer('${cl.prereq.id}', ${Math.max(1, cl.target.sem - 1)})" class="px-2 py-1 rounded bg-white hover:bg-rose-100 text-rose-800 border border-rose-300 font-bold text-[10px] shrink-0">
+                    Move ${cl.prereq.code} → Sem ${Math.max(1, cl.target.sem - 1)}
+                  </button>
+                `}
+              </div>
+            `).join('')}
+            ${orphans.map(o => `
+              <div class="p-2.5 rounded-lg bg-amber-50 border border-amber-200 text-xs text-amber-900">
+                <strong>⚠ Orphaned Downstream Course:</strong> <strong>${o.course.code} (${o.course.title}, Sem ${o.course.sem})</strong> still lists removed course <code>${o.missingId}</code> as a prerequisite!
+              </div>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      const cat = document.getElementById('audit-cat-filter')?.value || 'ALL';
+      const sev = document.getElementById('audit-sev-filter')?.value || 'ALL';
+      const grid = document.getElementById('audit-findings-grid');
+      if (!grid) return;
+
+      const sevOrder = { Critical: 1, High: 2, Medium: 3, Low: 4 };
+      const filtered = APP_DATA.audit_findings.filter(f => {
+        if (cat !== 'ALL' && f.category !== cat) return false;
+        if (sev === 'Critical' && f.severity !== 'Critical') return false;
+        if (sev === 'High' && f.severity !== 'High') return false;
+        if (sev === 'Medium' && f.severity !== 'Medium' && f.severity !== 'Low') return false;
+        return true;
+      }).sort((a, b) => (sevOrder[a.severity] || 9) - (sevOrder[b.severity] || 9));
+
+      const sevStyle = {
+        Critical: 'bg-rose-100 text-rose-800 border-rose-300',
+        High: 'bg-amber-100 text-amber-900 border-amber-300',
+        Medium: 'bg-sky-100 text-sky-800 border-sky-300',
+        Low: 'bg-slate-100 text-slate-700 border-slate-300'
+      };
+
+      grid.innerHTML = filtered.map(f => {
+        const isInferredCat = f.category === 'Unstated Prerequisite';
+        return `
+          <div class="bg-white rounded-xl border border-slate-200 p-3.5 shadow-sm flex flex-col justify-between space-y-2.5">
+            <div class="space-y-1">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-1.5 flex-wrap">
+                  ${!UI_CONFIG.sortAuditBySeverityNoId ? `<span class="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-slate-900 text-white">${f.id}</span>` : ''}
+                  <span class="text-[10px] font-bold px-2 py-0.5 rounded border ${sevStyle[f.severity] || sevStyle.Medium}">${f.severity} · ${f.category}</span>
+                  ${isInferredCat ? `<span class="text-[9px] font-bold uppercase px-1.5 py-0.5 rounded bg-amber-100 text-amber-900">Inferred</span>` : ''}
+                </div>
+                <span class="text-[10px] font-semibold text-slate-500">${f.sem}</span>
+              </div>
+              <h3 class="text-xs font-bold text-slate-900 pt-0.5">${f.title}</h3>
+              <p class="text-[11px] text-slate-600 leading-relaxed">${f.detail}</p>
+            </div>
+            <div class="space-y-1.5 pt-2 border-t border-slate-100">
+              <div class="p-2 rounded bg-emerald-50/70 border border-emerald-200 text-[11px] text-emerald-950">
+                <strong class="text-emerald-800">Recommendation:</strong> ${f.recommendation}
+              </div>
+              <div class="flex items-center gap-1 flex-wrap">
+                ${f.courses.map(cid => {
+                  const c = COURSE_MAP[cid];
+                  return c ? `<button onclick="jumpToCourseOnMap('${cid}')" class="text-[10px] font-semibold px-2 py-0.5 rounded bg-slate-100 hover:bg-teal-100 text-slate-800 border border-slate-300">${c.code} (S${c.sem})</button>` : `<span class="text-[10px] px-2 py-0.5 rounded bg-rose-50 text-rose-700">${cid} (Removed)</span>`;
+                }).join('')}
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==================== TAB 4: SKILLS MATRIX (M1-M4 SCALE, BOTTLENECK FLAGS, EXPANDABLE COUNTS) ====================
+    function toggleSkillRowCourses(rowIdx) {
+      if (expandedSkillRows.has(rowIdx)) expandedSkillRows.delete(rowIdx);
+      else expandedSkillRows.add(rowIdx);
+      renderSkillsTab();
+    }
+
+    function renderSkillsTab() {
+      const tbody = document.getElementById('skills-table-body');
+      if (!tbody) return;
+
+      const bloomToSkillLevel = { 'L1-L2': 2, 'L3-L4': 3, 'L5-L6': 4 };
+      const cellBadge = (lvl) => {
+        if (lvl === 0) return `<span class="inline-block w-7 py-0.5 rounded bg-slate-100 text-slate-400 text-[10px]">—</span>`;
+        if (lvl === 1) return `<span class="inline-block w-9 py-0.5 rounded bg-sky-100 text-sky-900 font-medium text-[10px]">M1</span>`;
+        if (lvl === 2) return `<span class="inline-block w-9 py-0.5 rounded bg-teal-200 text-teal-950 font-semibold text-[10px]">M2</span>`;
+        if (lvl === 3) return `<span class="inline-block w-9 py-0.5 rounded bg-teal-600 text-white font-semibold text-[10px]">M3</span>`;
+        return `<span class="inline-block w-9 py-0.5 rounded bg-slate-900 text-white font-bold text-[10px]">M4</span>`;
+      };
+
+      tbody.innerHTML = APP_DATA.skills_matrix.map((row, rowIdx) => {
+        const activeCourses = row.courses.filter(cid => COURSE_MAP[cid]).map(cid => COURSE_MAP[cid]);
+        const upperCourses = activeCourses.filter(c => c.sem >= 4);
+        const isBottleneck = activeCourses.length <= 5 || upperCourses.length <= 2;
+
+        const dynamicLevels = [1,2,3,4,5,6,7].map((sem, idx) => {
+          if (MUTATION_LOG.length === 0) return row.levels[idx];
+          const semMatches = activeCourses.filter(c => c.sem === sem);
+          if (semMatches.length === 0) return Math.max(0, row.levels[idx] - 1);
+          let maxL = row.levels[idx];
+          semMatches.forEach(c => {
+            const bl = bloomToSkillLevel[c.bloom] || 3;
+            if (bl > maxL) maxL = bl;
+          });
+          return maxL;
+        });
+
+        const isExpanded = !UI_CONFIG.collapseSkillCourseChips || expandedSkillRows.has(rowIdx);
+
+        return `
+          <tr class="hover:bg-slate-50/90 transition ${isBottleneck ? 'bg-amber-50/30' : ''}">
+            <td class="py-2 px-3">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <span class="font-bold text-slate-900">${row.skill}</span>
+                ${isBottleneck ? `<span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded bg-amber-100 text-amber-900 border border-amber-300" title="Taught by ${upperCourses.length} upper-division course(s) — potential single point of failure">⚠ Bottleneck (${upperCourses.length} upper-div)</span>` : ''}
+              </div>
+            </td>
+            <td class="py-2 px-2 text-[11px] text-slate-500">${row.cat}</td>
+            ${dynamicLevels.map(l => `<td class="py-2 px-1 text-center">${cellBadge(l)}</td>`).join('')}
+            <td class="py-2 px-3">
+              <div class="flex items-center gap-1.5 flex-wrap">
+                <button onclick="toggleSkillRowCourses(${rowIdx})" class="text-[11px] font-bold px-2 py-0.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-300">
+                  ${activeCourses.length} courses ${isExpanded ? '▴' : '▾'}
+                </button>
+                ${isExpanded ? activeCourses.map(c => `<button onclick="jumpToCourseOnMap('${c.id}')" class="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-white hover:bg-teal-50 text-slate-800 border border-slate-300" title="${c.title}">${c.code} (S${c.sem})</button>`).join('') : ''}
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // ==================== TAB 5: STUDIOS (NO PEDAGOGY STRIP, COLLAPSED FINDER, NO GENERATED PROJECT BLURB) ====================
+    function renderCollabBridges() {
+      const semFilter = document.getElementById('collab-sem-filter')?.value || 'ALL';
+      const grid = document.getElementById('collab-bridges-grid');
+
+      renderCoTeachingFinder();
+      if (!grid) return;
+      const filtered = APP_DATA.collab_bridges.filter(b => semFilter === 'ALL' || String(b.sem) === semFilter);
+
+      grid.innerHTML = filtered.map(b => `
+        <div class="bg-white rounded-xl border border-slate-200 p-3.5 shadow-sm flex flex-col justify-between space-y-2.5">
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between">
+              <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-teal-100 text-teal-900 border border-teal-300">${b.id} · Semester ${b.sem} Studio</span>
+              <span class="text-[10px] font-semibold text-slate-500">${b.courses.length} Courses</span>
+            </div>
+            <h3 class="text-xs font-bold text-slate-900">${b.title}</h3>
+            <div class="flex flex-wrap gap-1">
+              ${b.shared_concepts.map(sc => `<span class="text-[10px] font-medium px-2 py-0.5 rounded bg-slate-100 text-slate-700">🔗 ${sc}</span>`).join('')}
+            </div>
+            <p class="text-[11px] text-slate-600 leading-relaxed"><strong class="text-slate-800">Studio Focus:</strong> ${b.activity}</p>
+          </div>
+          <div class="pt-2 border-t border-slate-100 flex flex-wrap gap-1 items-center">
+            ${b.courses.map(cid => {
+              const c = COURSE_MAP[cid];
+              return c ? `<button onclick="jumpToCourseOnMap('${cid}')" class="text-[10px] font-semibold px-2 py-0.5 rounded bg-teal-50 hover:bg-teal-100 text-teal-900 border border-teal-200">${c.code} (S${c.sem})</button>` : '';
+            }).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function computeCoTeachingOpportunities() {
+      const semFilter = document.getElementById('collab-sem-filter')?.value || 'ALL';
+      const scopeFilter = document.getElementById('coteach-scope-filter')?.value || 'ALL';
+      const bySem = {1:[], 2:[], 3:[], 4:[], 5:[], 6:[], 7:[]};
+      APP_DATA.courses.forEach(c => {
+        if (bySem[c.sem]) bySem[c.sem].push(c);
+      });
+
+      const stop = new Set(["and","the","for","with","in","of","to","a","an","on","by","using","introduction","basic","fundamentals","applied","models","systems","analysis","design","engineering","methods"]);
+      const pairs = [];
+
+      for (let s = 1; s <= 7; s++) {
+        if (semFilter !== 'ALL' && String(s) !== semFilter) continue;
+        const list = bySem[s] || [];
+        for (let i = 0; i < list.length; i++) {
+          for (let j = i + 1; j < list.length; j++) {
+            const c1 = list[i];
+            const c2 = list[j];
+            const isCross = c1.track !== c2.track;
+            if (scopeFilter === 'CROSS' && !isCross) continue;
+            if (scopeFilter === 'SAME' && isCross) continue;
+
+            const t1 = new Set((c1.tools || []).map(x => x.trim()));
+            const t2 = new Set((c2.tools || []).map(x => x.trim()));
+            const sharedTools = [...t1].filter(x => t2.has(x));
+
+            const th1 = new Set(c1.threads || []);
+            const th2 = new Set(c2.threads || []);
+            const sharedThreads = [...th1].filter(x => th2.has(x));
+
+            const getWords = (c) => {
+              const sSet = new Set();
+              (c.concepts || []).forEach(con => {
+                con.replace(/[^A-Za-z0-9 ]/g, ' ').split(/\s+/).forEach(w => {
+                  const lw = w.toLowerCase();
+                  if (lw.length > 3 && !stop.has(lw)) sSet.add(lw);
+                });
+              });
+              return sSet;
+            };
+            const w1 = getWords(c1);
+            const w2 = getWords(c2);
+            const sharedWords = [...w1].filter(x => w2.has(x));
+
+            const score = sharedTools.length * 28 + sharedThreads.length * 18 + Math.min(4, sharedWords.length) * 12 + (isCross ? 12 : 0);
+            if (score >= 42 && (sharedTools.length > 0 || sharedWords.length >= 2 || sharedThreads.length >= 2)) {
+              pairs.push({
+                sem: s,
+                c1,
+                c2,
+                isCross,
+                sharedTools,
+                sharedWords: sharedWords.slice(0, 4).map(w => w.charAt(0).toUpperCase() + w.slice(1)),
+                score
+              });
+            }
+          }
+        }
+      }
+
+      pairs.sort((a, b) => b.score - a.score || a.sem - b.sem);
+      return pairs.slice(0, 12);
+    }
+
+    function renderCoTeachingFinder() {
+      const grid = document.getElementById('coteach-finder-grid');
+      if (!grid) return;
+      const pairs = computeCoTeachingOpportunities();
+      if (pairs.length === 0) {
+        grid.innerHTML = `<div class="col-span-2 p-3 rounded-lg bg-slate-50 border border-slate-200 text-xs text-slate-500">No same-semester course pairs matched the current filter.</div>`;
+        return;
+      }
+      grid.innerHTML = pairs.map(p => {
+        const tm1 = TRACK_META[p.c1.track] || TRACK_META.FOUND;
+        const tm2 = TRACK_META[p.c2.track] || TRACK_META.FOUND;
+        return `
+          <div class="bg-slate-50 rounded-xl border border-slate-200 p-3.5 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-1.5">
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded bg-slate-900 text-white">Sem ${p.sem}</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded ${p.isCross ? 'bg-teal-100 text-teal-900 border border-teal-200' : 'bg-slate-200 text-slate-800'}">
+                  ${p.isCross ? 'Cross-Major Pair' : 'Same-Major Pair'}
+                </span>
+              </div>
+              <span class="text-[10px] font-semibold text-amber-900 bg-amber-100 px-1.5 py-0.5 rounded">Inferred Match</span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+              <div onclick="jumpToCourseOnMap('${p.c1.id}')" class="p-2 rounded-lg bg-white border border-slate-200 cursor-pointer hover:border-teal-500">
+                <span class="text-[9px] font-bold px-1.5 py-0.5 rounded ${tm1.badge}">${p.c1.code} · ${tm1.short}</span>
+                <div class="text-xs font-bold text-slate-900 mt-1 truncate">${p.c1.title}</div>
+                <div class="text-[10px] text-slate-500 truncate">${p.c1.instructor || 'Faculty Team'}</div>
+              </div>
+              <div onclick="jumpToCourseOnMap('${p.c2.id}')" class="p-2 rounded-lg bg-white border border-slate-200 cursor-pointer hover:border-teal-500">
+                <span class="text-[9px] font-bold px-1.5 py-0.5 rounded ${tm2.badge}">${p.c2.code} · ${tm2.short}</span>
+                <div class="text-xs font-bold text-slate-900 mt-1 truncate">${p.c2.title}</div>
+                <div class="text-[10px] text-slate-500 truncate">${p.c2.instructor || 'Faculty Team'}</div>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-1 pt-0.5">
+              ${p.sharedTools.map(t => `<span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-teal-50 text-teal-900 border border-teal-200">🛠️ Shared Tool: ${t}</span>`).join('')}
+              ${p.sharedWords.map(w => `<span class="text-[10px] font-medium px-2 py-0.5 rounded bg-white text-slate-700 border border-slate-200">Shared Topic: ${w}</span>`).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ==================== TAB 8: EDITOR & RIPPLE-EFFECT ENGINE ====================
+    function populateMutationDropdowns() {
+      const sel = document.getElementById('mut-course-select');
+      if (sel) {
+        const currentVal = sel.value;
+        const sorted = [...APP_DATA.courses].sort((a, b) => a.sem - b.sem || a.code.localeCompare(b.code));
+        sel.innerHTML = sorted.map(c => `<option value="${c.id}">[Sem ${c.sem} · ${c.track}] ${c.code} — ${c.title}</option>`).join('');
+        if (currentVal && COURSE_MAP[currentVal]) sel.value = currentVal;
+        else if (COURSE_MAP['ME3001']) sel.value = 'ME3001';
+        populateMutationForm(sel.value);
+      }
+
+      const skillSel = document.getElementById('new-skill-select');
+      if (skillSel && !skillSel.innerHTML.trim()) {
+        skillSel.innerHTML = APP_DATA.skills_matrix.map((s, idx) => `<option value="${idx}">${s.skill} (${s.cat})</option>`).join('');
+        skillSel.value = "16";
+      }
+    }
+
+    function populateMutationForm(courseId) {
+      const c = COURSE_MAP[courseId];
+      if (!c) return;
+      document.getElementById('mut-course-select').value = courseId;
+      document.getElementById('mut-sem-select').value = String(c.sem);
+      document.getElementById('mut-track-select').value = c.track;
+      document.getElementById('mut-bloom-select').value = c.bloom;
+      document.getElementById('mut-prereqs-input').value = (c.explicit_prereqs || []).join(', ');
+    }
+
+    function applyCourseModification() {
+      const cid = document.getElementById('mut-course-select')?.value;
+      const c = COURSE_MAP[cid];
+      if (!c) return;
+
+      const oldSem = c.sem;
+      const newSem = parseInt(document.getElementById('mut-sem-select').value, 10);
+      const newTrack = document.getElementById('mut-track-select').value;
+      const newBloom = document.getElementById('mut-bloom-select').value;
+      const rawPrereqs = document.getElementById('mut-prereqs-input').value;
+      const newPrereqs = rawPrereqs.split(',').map(x => x.trim()).filter(Boolean);
+
+      c.sem = newSem;
+      c.track = newTrack;
+      c.bloom = newBloom;
+      c.explicit_prereqs = newPrereqs;
+      c._mutated = oldSem !== newSem ? `Moved S${oldSem}→S${newSem}` : 'Edited';
+
+      MUTATION_LOG.unshift({
+        type: oldSem !== newSem ? 'MOVE' : 'EDIT',
+        courseId: cid,
+        summary: oldSem !== newSem
+          ? `Moved ${c.code} (${c.title}) from Sem ${oldSem} → Sem ${newSem} (Prereqs: ${newPrereqs.join(', ') || 'None'})`
+          : `Updated ${c.code} (${c.title}) in Sem ${newSem} (Track: ${newTrack}, Prereqs: ${newPrereqs.join(', ') || 'None'})`
+      });
+
+      refreshAllViews();
+      showToast(`Saved changes to ${c.code}`);
+    }
+
+    function removeSelectedCourse() {
+      const cid = document.getElementById('mut-course-select')?.value;
+      const c = COURSE_MAP[cid];
+      if (!c) return;
+
+      APP_DATA.courses = APP_DATA.courses.filter(x => x.id !== cid);
+      selectedPlanSet.delete(cid);
+      MUTATION_LOG.unshift({
+        type: 'REMOVE',
+        courseId: cid,
+        summary: `Removed ${c.code} (${c.title}) from Semester ${c.sem}`
+      });
+
+      refreshAllViews();
+      populateMutationDropdowns();
+      showToast(`Removed ${c.code} from active curriculum`);
+    }
+
+    function introduceNewCourse() {
+      const code = (document.getElementById('new-code-input')?.value || 'NEW101').trim();
+      const title = (document.getElementById('new-title-input')?.value || 'New Custom Course').trim();
+      const sem = parseInt(document.getElementById('new-sem-select')?.value || '4', 10);
+      const track = document.getElementById('new-track-select')?.value || 'CSAI';
+      const bloom = document.getElementById('new-bloom-select')?.value || 'L3-L4';
+      const prereqs = (document.getElementById('new-prereqs-input')?.value || '').split(',').map(x => x.trim()).filter(Boolean);
+      const unlocks = (document.getElementById('new-unlocks-input')?.value || '').split(',').map(x => x.trim()).filter(Boolean);
+      const skillIdx = parseInt(document.getElementById('new-skill-select')?.value || '0', 10);
+
+      const newId = code.replace(/[^A-Za-z0-9]/g, '').toUpperCase() || ('CUST' + Date.now());
+      const newCourse = {
+        id: newId,
+        code: code,
+        title: title,
+        sem: sem,
+        all_sems: [`Sem ${sem}`],
+        files: [`Sem ${sem}/${code}_${title.replace(/\s+/g, '_')}.docx`],
+        track: track,
+        credits: "4 (3-0-1)",
+        instructor: "Curriculum Design Team",
+        bloom: bloom,
+        explicit_prereqs: prereqs,
+        implicit_prereqs: [],
+        ghost_prereqs: [],
+        concepts: [`Core Foundations of ${title}`, "Applied System Modeling", "Capstone Integration"],
+        tools: ["Python", "Domain Toolkit"],
+        collab: ["Team Project Studio"],
+        audit_flags: [],
+        threads: [track === 'CSAI' ? 1 : track === 'DSEB' ? 3 : track === 'RCPS' ? 4 : track === 'BSE' ? 5 : 6],
+        _mutated: `Added in S${sem}`
+      };
+
+      APP_DATA.courses = APP_DATA.courses.filter(x => x.id !== newId);
+      APP_DATA.courses.push(newCourse);
+      rebuildGraphIndices();
+
+      unlocks.forEach(uid => {
+        if (COURSE_MAP[uid] && !COURSE_MAP[uid].explicit_prereqs.includes(newId)) {
+          COURSE_MAP[uid].explicit_prereqs.push(newId);
+          COURSE_MAP[uid]._mutated = `Linked to ${newId}`;
+        }
+      });
+
+      if (APP_DATA.skills_matrix[skillIdx] && !APP_DATA.skills_matrix[skillIdx].courses.includes(newId)) {
+        APP_DATA.skills_matrix[skillIdx].courses.push(newId);
+      }
+
+      MUTATION_LOG.unshift({
+        type: 'ADD',
+        courseId: newId,
+        summary: `Introduced new course ${code} (${title}) in Sem ${sem} (${track}) — Prereqs: [${prereqs.join(', ')}], Unlocks: [${unlocks.join(', ')}]`
+      });
+
+      refreshAllViews();
+      populateMutationDropdowns();
+      showToast(`Added ${code}: ${title} to Semester ${sem}`);
+    }
+
+    function applyPresetReform(preset) {
+      if (preset === 'FIX_INVERSIONS') {
+        const moves = [
+          { id: 'CS2001', sem: 2 },
+          { id: 'EC2002', sem: 4 },
+          { id: 'ME3001', sem: 5 }
+        ];
+        moves.forEach(m => {
+          const c = COURSE_MAP[m.id];
+          if (c && c.sem !== m.sem) {
+            const old = c.sem;
+            c.sem = m.sem;
+            c._mutated = `Moved S${old}→S${m.sem}`;
+          }
+        });
+        MUTATION_LOG.unshift({
+          type: 'PRESET',
+          courseId: 'MULTI',
+          summary: 'Fixed 3 Sequencing Inversions: CS2001 Discrete Math (S4→S2), EC2002 Macroeconomics (S5→S4), ME3001 Engg Mechanics (S7→S5)'
+        });
+        showToast('Fixed all 3 semester sequencing inversions!');
+      } else if (preset === 'ADD_NETWORKS_LINALG') {
+        if (!COURSE_MAP['FM118']) {
+          APP_DATA.courses.push({
+            id: 'FM118', code: 'FM118', title: 'Linear Algebra & Matrix Computations', sem: 2,
+            all_sems: ['Sem 2'], files: ['Sem 2/FM118_Linear_Algebra.docx'], track: 'FOUND', credits: '4 (3-0-1)',
+            instructor: 'Freshmore Math Team', bloom: 'L1-L2', explicit_prereqs: ['FM116'], implicit_prereqs: [],
+            ghost_prereqs: [], concepts: ['Vector Spaces, Basis & Dimension', 'Eigenvalues & Spectral Theorem', 'SVD & PCA'],
+            tools: ['Python', 'NumPy'], collab: ['Linear Algebra Labs'], audit_flags: [], threads: [1,2,3,4], _mutated: 'Added in S2'
+          });
+        }
+        if (!COURSE_MAP['CS2005']) {
+          APP_DATA.courses.push({
+            id: 'CS2005', code: 'CS2005', title: 'Computer Networks', sem: 4,
+            all_sems: ['Sem 4'], files: ['Sem 4/CS2005_Computer_Networks.docx'], track: 'CSAI', credits: '4 (3-0-1)',
+            instructor: 'CSAI Systems Team', bloom: 'L3-L4', explicit_prereqs: ['FM121'], implicit_prereqs: [],
+            ghost_prereqs: [], concepts: ['TCP/IP Protocol Suite', 'Routing & Congestion Control', 'DNS, HTTP/3 & TLS'],
+            tools: ['Python', 'Wireshark / Linux'], collab: ['Network Protocol Labs'], audit_flags: [], threads: [1, 2], _mutated: 'Added in S4'
+          });
+        }
+        MUTATION_LOG.unshift({
+          type: 'PRESET',
+          courseId: 'FM118+CS2005',
+          summary: 'Added FM118 Linear Algebra (Sem 2) and CS2005 Computer Networks (Sem 4)'
+        });
+      } else if (preset === 'MERGE_CRYPTO') {
+        if (COURSE_MAP['CS4101']) {
+          APP_DATA.courses = APP_DATA.courses.filter(x => x.id !== 'CS4101');
+          MUTATION_LOG.unshift({
+            type: 'PRESET',
+            courseId: 'CS4101',
+            summary: 'Merged duplicate CS4101 (Crypto & Blockchain) into CS3105'
+          });
+        }
+      }
+      refreshAllViews();
+      populateMutationDropdowns();
+    }
+
+    function resetCurriculumToBaseline() {
+      APP_DATA = JSON.parse(JSON.stringify(BASELINE_DATA));
+      MUTATION_LOG = [];
+      refreshAllViews();
+      populateMutationDropdowns();
+      showToast('Restored original 101-course baseline curriculum');
+    }
+
+    function nCr(n, r) {
+      if (r < 0 || r > n) return 0;
+      if (r === 0 || r === n) return 1;
+      r = Math.min(r, n - r);
+      let res = 1;
+      for (let i = 1; i <= r; i++) res = (res * (n - r + i)) / i;
+      return Math.round(res);
+    }
+
+    function formatLargeNum(num) {
+      if (num >= 1e15) return (num / 1e15).toFixed(2) + " Quadrillion";
+      if (num >= 1e12) return (num / 1e12).toFixed(2) + " Trillion";
+      if (num >= 1e9) return (num / 1e9).toFixed(2) + " Billion";
+      if (num >= 1e6) return (num / 1e6).toFixed(2) + " Million";
+      return num.toLocaleString();
+    }
+
+    function computePathwayStatsForCatalog(coursesArray, loadPerSem, majorReqPerSem, allowCrossTrackPrereqs) {
+      const cmap = {};
+      const bySem = {1:[], 2:[], 3:[], 4:[], 5:[], 6:[], 7:[]};
+      coursesArray.forEach(c => {
+        cmap[c.id] = c;
+        if (bySem[c.sem]) bySem[c.sem].push(c);
+      });
+
+      const freshmoreIds = new Set();
+      [1, 2, 3].forEach(s => bySem[s].forEach(c => freshmoreIds.add(c.id)));
+
+      const majorResults = {};
+      ['CSAI', 'DSEB', 'RCPS', 'BSE'].forEach(majorCode => {
+        let rawMajorCombos = 1;
+        let fullMajorElectiveCombos = 1;
+        let totalOfferedMajor = 0;
+        let totalTakenMajor = 0;
+
+        for (let s = 4; s <= 7; s++) {
+          const mCourses = bySem[s].filter(c => c.track === majorCode);
+          const oCourses = bySem[s].filter(c => c.track !== majorCode);
+          const semLoad = (s === 7) ? Math.max(3, loadPerSem - 1) : loadPerSem;
+          const km = Math.min(majorReqPerSem, mCourses.length, semLoad);
+          const ko = Math.min(Math.max(0, semLoad - km), oCourses.length);
+
+          totalOfferedMajor += mCourses.length;
+          totalTakenMajor += km;
+
+          const cm = Math.max(1, nCr(mCourses.length, km));
+          const co = Math.max(1, nCr(oCourses.length, ko));
+          rawMajorCombos *= cm;
+          fullMajorElectiveCombos *= (cm * co);
+        }
+
+        let states = [new Set(freshmoreIds)];
+        for (let s = 4; s <= 7; s++) {
+          const mCourses = bySem[s].filter(c => c.track === majorCode);
+          const semLoad = (s === 7) ? Math.max(3, loadPerSem - 1) : loadPerSem;
+          const km = Math.min(majorReqPerSem, mCourses.length, semLoad);
+
+          const combos = [];
+          function genCombos(start, chosen) {
+            if (chosen.length === km) { combos.push(chosen); return; }
+            for (let i = start; i < mCourses.length; i++) genCombos(i + 1, [...chosen, mCourses[i]]);
+          }
+          genCombos(0, []);
+
+          const nextStates = [];
+          states.forEach(takenSet => {
+            combos.forEach(combo => {
+              let valid = true;
+              for (const c of combo) {
+                for (const pid of (c.explicit_prereqs || [])) {
+                  const pCourse = cmap[pid];
+                  if (!pCourse) { valid = false; break; }
+                  if (pCourse.sem >= s) { valid = false; break; }
+                  if (pCourse.sem >= 4) {
+                    if (pCourse.track === majorCode && !takenSet.has(pid)) { valid = false; break; }
+                    if (pCourse.track !== majorCode && !allowCrossTrackPrereqs && !takenSet.has(pid)) { valid = false; break; }
+                  }
+                }
+                if (!valid) break;
+              }
+              if (valid) {
+                const ns = new Set(takenSet);
+                combo.forEach(c => ns.add(c.id));
+                nextStates.push(ns);
+              }
+            });
+          });
+          states = nextStates;
+        }
+
+        const validMajorSeqs = states.length;
+        const validityRate = rawMajorCombos > 0 ? Math.min(100, (validMajorSeqs / rawMajorCombos) * 100) : 0;
+        const menuChoicePct = totalOfferedMajor > 0 ? Math.max(0, ((totalOfferedMajor - totalTakenMajor) / totalOfferedMajor) * 100) : 0;
+
+        majorResults[majorCode] = {
+          majorCode,
+          totalOfferedMajor,
+          rawMajorCombos,
+          validMajorSeqs,
+          validityRate,
+          menuChoicePct,
+          fullMajorElectiveCombos
+        };
+      });
+
+      return majorResults;
+    }
+
+    function renderRippleDiffStudio() {
+      const loadPerSem = parseInt(document.getElementById('sim-load-slider')?.value || '5', 10);
+      const majorReqPerSem = parseInt(document.getElementById('sim-major-req-slider')?.value || '3', 10);
+      const allowCross = document.getElementById('sim-allow-cross-prereqs')?.checked ?? true;
+
+      const baseStats = computePathwayStatsForCatalog(BASELINE_DATA.courses, loadPerSem, majorReqPerSem, allowCross);
+      const currStats = computePathwayStatsForCatalog(APP_DATA.courses, loadPerSem, majorReqPerSem, allowCross);
+
+      const { clashes, orphans } = computeLiveTopologicalAudit();
+      let baseClashes = 0;
+      const bMap = {};
+      BASELINE_DATA.courses.forEach(c => bMap[c.id] = c);
+      BASELINE_DATA.courses.forEach(c => {
+        (c.explicit_prereqs || []).forEach(pid => {
+          if (bMap[pid] && bMap[pid].sem >= c.sem) baseClashes++;
+        });
+      });
+
+      const baseTotalValid = Object.values(baseStats).reduce((acc, x) => acc + x.validMajorSeqs, 0);
+      const currTotalValid = Object.values(currStats).reduce((acc, x) => acc + x.validMajorSeqs, 0);
+      const validDelta = currTotalValid - baseTotalValid;
+
+      const mutBadge = document.getElementById('mutation-count-badge');
+      const headerBadge = document.getElementById('header-mutation-badge');
+      const globalModBanner = document.getElementById('global-modified-banner');
+      const globalModText = document.getElementById('global-modified-banner-text');
+
+      if (mutBadge) {
+        mutBadge.textContent = MUTATION_LOG.length === 0 ? '0 Active Edits (Baseline)' : `${MUTATION_LOG.length} Active Curriculum Edit(s)`;
+        mutBadge.className = MUTATION_LOG.length === 0
+          ? 'text-xs font-bold px-2.5 py-1 rounded-full bg-slate-100 text-slate-700'
+          : 'text-xs font-bold px-2.5 py-1 rounded-full bg-amber-100 text-amber-900 border border-amber-300';
+      }
+      if (headerBadge) {
+        if (MUTATION_LOG.length > 0) {
+          headerBadge.classList.remove('hidden');
+          headerBadge.textContent = `⚠ Modified Scenario (${MUTATION_LOG.length} Edit${MUTATION_LOG.length > 1 ? 's' : ''})`;
+        } else {
+          headerBadge.classList.add('hidden');
+        }
+      }
+      if (globalModBanner) {
+        if (MUTATION_LOG.length > 0) {
+          globalModBanner.classList.remove('hidden');
+          if (globalModText) globalModText.textContent = `Viewing Modified Scenario (${MUTATION_LOG.length} edit${MUTATION_LOG.length > 1 ? 's' : ''} applied in Tab 8). Latest: ${MUTATION_LOG[0].summary}`;
+        } else {
+          globalModBanner.classList.add('hidden');
+        }
+      }
+
+      let totalEdges = 0;
+      APP_DATA.courses.forEach(c => {
+        totalEdges += (c.explicit_prereqs || []).length + (c.implicit_prereqs || []).length;
+      });
+      const kpiCourses = document.getElementById('kpi-courses');
+      const kpiEdges = document.getElementById('kpi-edges');
+      const kpiClashes = document.getElementById('kpi-clashes');
+      const clashDot = document.getElementById('header-clash-dot');
+      if (kpiCourses) kpiCourses.textContent = APP_DATA.courses.length;
+      if (kpiEdges) kpiEdges.textContent = totalEdges;
+      if (kpiClashes) {
+        kpiClashes.textContent = clashes.length;
+        kpiClashes.className = clashes.length === 0 ? 'text-emerald-400 font-extrabold' : 'text-rose-400 font-extrabold';
+      }
+      if (clashDot) {
+        clashDot.className = clashes.length === 0 ? 'w-2 h-2 rounded-full bg-emerald-400' : 'w-2 h-2 rounded-full bg-rose-500';
+      }
+
+      const kpiCards = document.getElementById('ripple-kpi-cards');
+      if (kpiCards) {
+        const cDelta = APP_DATA.courses.length - BASELINE_DATA.courses.length;
+        kpiCards.innerHTML = `
+          <div class="p-3 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="text-[10px] font-bold uppercase text-slate-500">Active Courses</div>
+            <div class="text-xl font-extrabold text-slate-900 mt-0.5">${APP_DATA.courses.length} <span class="text-xs font-bold ${cDelta >= 0 ? 'text-emerald-600' : 'text-rose-600'}">(${cDelta >= 0 ? '+' + cDelta : cDelta})</span></div>
+            <div class="text-[10px] text-slate-500">Baseline: ${BASELINE_DATA.courses.length}</div>
+          </div>
+          <div class="p-3 rounded-xl ${clashes.length === 0 ? 'bg-emerald-50 border-emerald-200' : 'bg-rose-50 border-rose-200'} border">
+            <div class="text-[10px] font-bold uppercase ${clashes.length === 0 ? 'text-emerald-800' : 'text-rose-800'}">Sequencing Clashes</div>
+            <div class="text-xl font-extrabold ${clashes.length === 0 ? 'text-emerald-900' : 'text-rose-700'} mt-0.5">${clashes.length} <span class="text-xs font-semibold">(was ${baseClashes})</span></div>
+            <div class="text-[10px] ${clashes.length === 0 ? 'text-emerald-700' : 'text-rose-700'}">Where Sem(Prereq) ≥ Sem(Course)</div>
+          </div>
+          <div class="p-3 rounded-xl ${orphans.length === 0 ? 'bg-slate-50 border-slate-200' : 'bg-amber-50 border-amber-300'} border">
+            <div class="text-[10px] font-bold uppercase text-slate-500">Orphaned Prereqs</div>
+            <div class="text-xl font-extrabold ${orphans.length === 0 ? 'text-slate-900' : 'text-amber-800'} mt-0.5">${orphans.length}</div>
+            <div class="text-[10px] text-slate-500">Broken links from removed courses</div>
+          </div>
+          <div class="p-3 rounded-xl bg-teal-50/70 border border-teal-200">
+            <div class="text-[10px] font-bold uppercase text-teal-800">Valid Major Sequences</div>
+            <div class="text-xl font-extrabold text-teal-950 mt-0.5">${currTotalValid.toLocaleString()} <span class="text-xs font-bold ${validDelta >= 0 ? 'text-emerald-600' : 'text-rose-600'}">(${validDelta >= 0 ? '+' + validDelta.toLocaleString() : validDelta.toLocaleString()})</span></div>
+            <div class="text-[10px] text-teal-800/80">Across all 4 B.Tech majors</div>
+          </div>
+        `;
+      }
+
+      const logPanel = document.getElementById('mutation-log-panel');
+      if (logPanel) {
+        if (MUTATION_LOG.length === 0) {
+          logPanel.innerHTML = `<div class="text-xs text-slate-400 italic">No edits applied yet. Use the forms on the left or click "⚡ Fix 3 Sequencing Inversions" above to test a change.</div>`;
+        } else {
+          logPanel.innerHTML = `
+            <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500 mb-1">Active Change Log</div>
+            <div class="max-h-28 overflow-y-auto custom-scroll space-y-1">
+              ${MUTATION_LOG.map(m => `
+                <div class="px-2.5 py-1.5 rounded bg-teal-50/60 border border-teal-200 text-xs flex items-center justify-between">
+                  <span><strong class="text-teal-900">[${m.type}]</strong> ${m.summary}</span>
+                </div>
+              `).join('')}
+            </div>
+          `;
+        }
+      }
+
+      const clashPanel = document.getElementById('ripple-clashes-panel');
+      if (clashPanel) {
+        let chHtml = '';
+        if (clashes.length > 0) {
+          chHtml += clashes.map(cl => `
+            <div class="p-2.5 rounded-lg bg-rose-50 border border-rose-200 flex items-center justify-between gap-2 text-xs">
+              <div>
+                <span class="font-bold text-rose-800">⚡ Sequencing Clash:</span>
+                <span class="text-rose-900">${cl.desc}</span>
+              </div>
+              <button onclick="quickMoveCourseFromDrawer('${cl.prereq.id}', ${Math.max(1, cl.target.sem - 1)})" class="px-2.5 py-1 rounded bg-rose-600 hover:bg-rose-700 text-white font-bold text-[10px] shrink-0">
+                Fix: Move ${cl.prereq.code} → Sem ${Math.max(1, cl.target.sem - 1)}
+              </button>
+            </div>
+          `).join('');
+        }
+        if (orphans.length > 0) {
+          chHtml += orphans.map(o => `
+            <div class="p-2.5 rounded-lg bg-amber-50 border border-amber-300 text-xs text-amber-950">
+              <strong>⚠ Orphaned Prerequisite Alert:</strong> Course <strong>${o.course.code} (${o.course.title}, Sem ${o.course.sem})</strong> depends on removed course <code>${o.missingId}</code>!
+            </div>
+          `).join('');
+        }
+        if (clashes.length === 0 && orphans.length === 0) {
+          chHtml = `<div class="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200 text-xs text-emerald-900 font-semibold">✅ All prerequisite edges flow strictly forward in time (Sem(Prereq) &lt; Sem(Target)) with zero orphaned dependencies.</div>`;
+        }
+        clashPanel.innerHTML = chHtml;
+      }
+
+      const semDist = document.getElementById('ripple-sem-distribution');
+      if (semDist) {
+        let sHtml = '';
+        for (let s = 1; s <= 7; s++) {
+          const baseCount = BASELINE_DATA.courses.filter(c => c.sem === s).length;
+          const currCount = APP_DATA.courses.filter(c => c.sem === s).length;
+          const diff = currCount - baseCount;
+          sHtml += `
+            <div class="p-2 rounded-lg bg-slate-50 border border-slate-200 text-center">
+              <div class="text-[10px] font-bold text-slate-500">Sem ${s}</div>
+              <div class="text-sm font-extrabold text-slate-900">${currCount} <span class="text-[10px] ${diff !== 0 ? 'text-teal-700 font-bold' : 'text-slate-400'}">${diff > 0 ? '(+'+diff+')' : diff < 0 ? '('+diff+')' : ''}</span></div>
+            </div>
+          `;
+        }
+        semDist.innerHTML = sHtml;
+      }
+
+      // Replace bare "0%" for RCPS with the exact cause ("Blocked by ME3001 / RO4102 clash")
+      const mTbody = document.getElementById('ripple-major-diff-tbody');
+      if (mTbody) {
+        mTbody.innerHTML = ['CSAI', 'DSEB', 'RCPS', 'BSE'].map(m => {
+          const b = baseStats[m];
+          const c = currStats[m];
+          const delta = c.validMajorSeqs - b.validMajorSeqs;
+          const tm = TRACK_META[m];
+
+          const baseStr = b.validMajorSeqs === 0 && m === 'RCPS'
+            ? `<span class="text-rose-700 font-semibold">0 (Blocked by ME3001 / RO4102 Sem 7 clash)</span>`
+            : `${b.validMajorSeqs.toLocaleString()}`;
+
+          const currStr = c.validMajorSeqs === 0 && m === 'RCPS'
+            ? `<span class="text-rose-700 font-bold">0 (Blocked by ME3001 / RO4102 Sem 7 clash)</span>`
+            : `<span class="font-bold text-slate-900">${c.validMajorSeqs.toLocaleString()}</span>`;
+
+          const statusStr = c.validMajorSeqs === 0
+            ? '❌ Blocked by ME3001 → RO4102 clash in Sem 7 (Move ME3001 to Sem 5)'
+            : delta > 0
+              ? `✅ Unlocks +${delta.toLocaleString()} valid pathways`
+              : delta < 0
+                ? '⚠ Reduced valid pathways'
+                : '✓ All prerequisite chains valid';
+
+          return `
+            <tr class="hover:bg-slate-50">
+              <td class="py-2 px-2.5 flex items-center gap-1.5">
+                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded ${tm.badge}">${m}</span>
+                <span class="font-bold text-slate-900">${tm.short}</span>
+              </td>
+              <td class="py-2 px-2 text-center">${c.totalOfferedMajor}</td>
+              <td class="py-2 px-2 text-center text-slate-600">${baseStr}</td>
+              <td class="py-2 px-2 text-center">${currStr}</td>
+              <td class="py-2 px-2 text-center font-bold ${delta > 0 ? 'text-emerald-600' : delta < 0 ? 'text-rose-600' : 'text-slate-400'}">
+                ${delta > 0 ? '+' + delta.toLocaleString() : delta === 0 ? '0' : delta.toLocaleString()}
+              </td>
+              <td class="py-2 px-2.5 text-[11px] text-slate-700">${statusStr}</td>
+            </tr>
+          `;
+        }).join('');
+      }
+    }
+
+    // ==================== TAB 7: STUDENT PLANNER, COVERED-VS-MISSING COMPETENCIES & SKILL GAPS ====================
+    const PATHWAY_PRESETS = {
+      AI_ARCH: { major: "CSAI", load: 5, majorReq: 3, courses: ["FM116","FM111","FM102","FM119","FM113","FM311","FM121","FM133","FM123","FM117","IL122","ICE2","FM211","FM217","FM214","MECH201","IL213","FM135","CS2001","CS2022","FOCS201","AI3011","AIPD201","AI3001","AI3022","CS3022","CS3023","DS3101","AI3103","AI3105","CS3004","RO3002","DS3002","CS4103","AI4101","CS4102","CS4104"] },
+      FINTECH_ECON: { major: "DSEB", load: 5, majorReq: 3, courses: ["FM116","FM111","FM102","FM119","FM113","FM311","FM121","FM133","FM123","FM117","IL122","ICE2","FM211","FM217","FM214","MECH201","IL213","FM135","DS3001","DS2004","EC3002","BU2001","ET2002","EC3001M","EC2002","EC3101","BU3001","DS3101","DS3003","DS3002","DS3004","BU3003","EC3104","DS4102","CS4104","AI4101","CS4102"] },
+      ROBOTICS_CPS: { major: "RCPS", load: 5, majorReq: 3, courses: ["FM116","FM111","FM102","FM119","FM113","FM311","FM121","FM133","FM123","FM117","IL122","ICE2","FM211","FM217","FM214","MECH201","IL213","FM135","CP2003","RO2004","FOCS201","AI3011","CS2022","RO3001","CP3102","ME3001","AI3001","DS3101","RO3003","RO3002","CP3001","ME2001","RO3103","RO4102","RO4104","AI4102","CS4103"] },
+      MEDTECH_BIO: { major: "BSE", load: 5, majorReq: 3, courses: ["FM116","FM111","FM102","FM119","FM113","FM311","FM121","FM133","FM123","FM117","IL122","ICE2","FM211","FM217","FM214","MECH201","IL213","FM135","BE2001","BE2002","BE2006","AI3011","DS3001","BE3001","BE3002","BE3101","RO3001","AI3001","BE3003","BE3007","BE3009","BE3105","AI3105","BE4102","BE4101","RO4104","AI4102"] },
+      DEEPTECH_FOUNDER: { major: "CSAI", load: 5, majorReq: 2, courses: ["FM116","FM111","FM102","FM119","FM113","FM311","FM121","FM133","FM123","FM117","IL122","ICE2","FM211","FM217","FM214","MECH201","IL213","FM135","AI3011","AIPD201","ET3005","ET2001","ET2002","AI3001","ET3001","ET3002","BU3002","AI3103","DS3004","ET3101","ET3102","SCICOMM","CS4103","AI4102","CS4102","DS4102"] }
+    };
+
+    let selectedPlanSet = new Set(PATHWAY_PRESETS.AI_ARCH.courses);
+
+    function applyPathwayPreset(presetKey) {
+      if (!presetKey || !PATHWAY_PRESETS[presetKey]) return;
+      const p = PATHWAY_PRESETS[presetKey];
+      document.getElementById("sim-major-select").value = p.major;
+      selectedPlanSet = new Set(p.courses.filter(cid => COURSE_MAP[cid]));
+      updateFlexibilitySimulator();
+      showToast("Loaded preset: " + presetKey);
+    }
+
+    function toggleCourseInStudentPlan(courseId) {
+      if (selectedPlanSet.has(courseId)) selectedPlanSet.delete(courseId);
+      else selectedPlanSet.add(courseId);
+      renderStudentPathwaySandbox();
+    }
+
+    function toggleShowAllPlanSkills() {
+      showAllPlanSkills = !showAllPlanSkills;
+      renderStudentPathwaySandbox();
+    }
+
+    function updateFlexibilitySimulator() {
+      renderRippleDiffStudio();
+      renderStudentPathwaySandbox();
+    }
+
+    function renderStudentPathwaySandbox() {
+      const grid = document.getElementById("pathway-builder-grid");
+      if (!grid) return;
+
+      const coursesBySem = {1:[], 2:[], 3:[], 4:[], 5:[], 6:[], 7:[]};
+      APP_DATA.courses.forEach(c => {
+        if (coursesBySem[c.sem]) coursesBySem[c.sem].push(c);
+      });
+
+      let missingPrereqCount = 0;
+      let html = "";
+
+      for (let sem = 1; sem <= 7; sem++) {
+        const semList = coursesBySem[sem];
+        const chosenInSem = semList.filter(c => selectedPlanSet.has(c.id)).length;
+
+        html += `
+          <div class="flex flex-col space-y-1.5">
+            <div class="bg-slate-900 text-white rounded-lg px-2.5 py-1.5 flex items-center justify-between">
+              <span class="text-xs font-bold">Sem ${sem}</span>
+              <span class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-800 text-teal-300">${chosenInSem}/${semList.length}</span>
+            </div>
+            <div class="space-y-1.5">
+        `;
+
+        semList.forEach(c => {
+          const isPicked = selectedPlanSet.has(c.id);
+          const tm = TRACK_META[c.track] || TRACK_META.FOUND;
+
+          const missingExp = (c.explicit_prereqs || []).filter(pid => {
+            const pCourse = COURSE_MAP[pid];
+            if (!pCourse) return true;
+            return pCourse.sem >= sem || !selectedPlanSet.has(pid);
+          });
+
+          if (isPicked && missingExp.length > 0) missingPrereqCount++;
+
+          let cardStyle = "";
+          let statusBadge = "";
+
+          // Indigo is used exclusively for "Selected in Plan & Valid"
+          if (isPicked) {
+            if (missingExp.length === 0) {
+              cardStyle = "bg-indigo-600 text-white border-indigo-700 shadow-sm";
+              statusBadge = `<span class="text-[8px] font-extrabold px-1 py-0.5 rounded bg-emerald-400 text-slate-950">✓</span>`;
+            } else {
+              cardStyle = "bg-rose-600 text-white border-rose-700 shadow-sm";
+              statusBadge = `<span class="text-[8px] font-extrabold px-1 py-0.5 rounded bg-amber-300 text-slate-950">⚠ ${missingExp.join(",")}</span>`;
+            }
+          } else {
+            if (missingExp.length === 0) {
+              cardStyle = "bg-emerald-50/40 hover:bg-emerald-50 text-slate-800 border-emerald-300";
+              statusBadge = `<span class="text-[8px] font-bold px-1 py-0.5 rounded bg-emerald-100 text-emerald-800">🔓</span>`;
+            } else {
+              cardStyle = "bg-slate-50 text-slate-500 border-rose-200 opacity-75";
+              statusBadge = `<span class="text-[8px] font-semibold px-1 py-0.5 rounded bg-rose-100 text-rose-700">🔒 ${missingExp.join(",")}</span>`;
+            }
+          }
+
+          html += `
+            <div onclick="toggleCourseInStudentPlan('${c.id}')" class="cursor-pointer rounded-lg border px-2 py-1.5 transition select-none ${cardStyle}">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[9px] font-bold ${isPicked ? "text-indigo-100" : "text-slate-500"}">${c.code} · ${tm.short}</span>
+                ${statusBadge}
+              </div>
+              <div class="text-[11px] font-bold leading-snug mt-0.5">${c.title}</div>
+            </div>
+          `;
+        });
+
+        html += `</div></div>`;
+      }
+
+      grid.innerHTML = html;
+
+      const summaryPill = document.getElementById("student-plan-summary-pill");
+      if (summaryPill) {
+        summaryPill.className = missingPrereqCount === 0
+          ? "text-xs font-bold px-3 py-1.5 rounded-lg bg-emerald-700 text-white"
+          : "text-xs font-bold px-3 py-1.5 rounded-lg bg-rose-600 text-white";
+        summaryPill.textContent = missingPrereqCount === 0
+          ? `✓ ${selectedPlanSet.size} Courses Selected · All Prerequisites Met`
+          : `⚠ ${selectedPlanSet.size} Courses Selected · ${missingPrereqCount} Missing Prerequisite(s)`;
+      }
+
+      renderCPCCareerMatcher();
+
+      const skillGrid = document.getElementById("pathway-skills-summary");
+      const toggleBtn = document.getElementById("toggle-all-plan-skills-btn");
+      const headingEl = document.getElementById("pathway-skills-heading");
+      if (skillGrid) {
+        const evaluatedSkills = APP_DATA.skills_matrix.map(sk => {
+          const matched = sk.courses.filter(cid => COURSE_MAP[cid] && selectedPlanSet.has(cid));
+          let maxLvl = 0;
+          matched.forEach(cid => {
+            const c = COURSE_MAP[cid];
+            if (c) {
+              const sIdx = Math.min(6, Math.max(0, c.sem - 1));
+              if (sk.levels[sIdx] > maxLvl) maxLvl = sk.levels[sIdx];
+            }
+          });
+          const missingCourses = sk.courses.filter(cid => COURSE_MAP[cid] && !selectedPlanSet.has(cid));
+          return { sk, matched, maxLvl, isGap: maxLvl < 3, missingCourses };
+        });
+
+        const gapsOnly = evaluatedSkills.filter(x => x.isGap);
+        const listToRender = showAllPlanSkills ? evaluatedSkills : gapsOnly;
+
+        if (headingEl) {
+          headingEl.textContent = showAllPlanSkills
+            ? `All 20 Competencies (${gapsOnly.length} Gaps, ${20 - gapsOnly.length} Covered at M3–M4)`
+            : `Competency Gaps in Your Current Plan (${gapsOnly.length} of 20 Below M3 Practitioner Depth)`;
+        }
+        if (toggleBtn) {
+          toggleBtn.textContent = showAllPlanSkills
+            ? `Show Only Competency Gaps (${gapsOnly.length}) ▴`
+            : `Show All 20 Competencies ▾`;
+        }
+
+        const lvlNames = ["0: Uncovered", "M1: Exposure", "M2: Foundation", "M3: Practitioner", "M4: Mastery"];
+        if (listToRender.length === 0) {
+          skillGrid.innerHTML = `<div class="col-span-4 p-3 rounded-lg bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-900">✅ Your selected degree plan reaches Practitioner (M3) or Mastery (M4) depth across all 20 competencies!</div>`;
+        } else {
+          skillGrid.innerHTML = listToRender.map(item => {
+            const badgeCls = item.maxLvl >= 4
+              ? "bg-slate-900 text-white"
+              : item.maxLvl === 3
+                ? "bg-teal-600 text-white"
+                : item.maxLvl > 0
+                  ? "bg-amber-100 text-amber-900 border border-amber-300"
+                  : "bg-rose-100 text-rose-800 border border-rose-300";
+            return `
+              <div class="p-2.5 rounded-lg ${item.isGap ? 'bg-rose-50/40 border-rose-200' : 'bg-slate-50 border-slate-200'} border flex flex-col justify-between space-y-1.5">
+                <div class="flex items-start justify-between gap-1.5">
+                  <span class="text-[11px] font-bold text-slate-900 leading-snug">${item.sk.skill}</span>
+                  <span class="text-[9px] font-extrabold px-1.5 py-0.5 rounded shrink-0 ${badgeCls}">${lvlNames[item.maxLvl]}</span>
+                </div>
+                <div class="text-[10px] text-slate-500">
+                  ${item.matched.length} of ${item.sk.courses.length} contributing courses in plan
+                </div>
+              </div>
+            `;
+          }).join("");
+        }
+      }
+    }
+
+    const CPC_CAREER_ROLES = [
+      {
+        id: "ML_ENG",
+        title: "AI / Machine Learning Engineer",
+        icon: "🤖",
+        track: "CSAI",
+        summary: "Designs, trains, and deploys deep learning, computer vision, NLP, and generative AI systems.",
+        core_skills: [0, 3, 4, 6, 8],
+        core_courses: ["FM111", "FM121", "FM211", "AI3011", "AI3001", "AI3103", "AI3105", "AI3022", "CS4103", "AI4101"]
+      },
+      {
+        id: "DATA_ECON",
+        title: "Data Scientist & Quantitative Economist",
+        icon: "📊",
+        track: "DSEB",
+        summary: "Applies statistical inference, causal econometrics, and machine learning to financial, policy, and business decisions.",
+        core_skills: [0, 2, 8, 9, 17],
+        core_courses: ["FM133", "FM217", "DS3001", "DS2004", "EC3002", "EC3001M", "EC2002", "DS3101", "DS3002", "DS4102"]
+      },
+      {
+        id: "SWE_CLOUD",
+        title: "Full-Stack, Cloud & Security Architect",
+        icon: "☁️",
+        track: "CSAI",
+        summary: "Builds scalable distributed software systems, cloud infrastructure, compilers, and cryptographic security protocols.",
+        core_skills: [0, 1, 4, 5, 16],
+        core_courses: ["FM111", "FM121", "CS2001", "CS2022", "FOCS201", "AIPD201", "CS3022", "CS3004", "CS4102", "CS4104"]
+      },
+      {
+        id: "ROBOTICS_ENG",
+        title: "Robotics & Autonomous Systems Engineer",
+        icon: "🦾",
+        track: "RCPS",
+        summary: "Develops mechatronic hardware, embedded firmware, SLAM navigation, and nonlinear control for autonomous robots and drones.",
+        core_skills: [1, 7, 10, 11, 12],
+        core_courses: ["FM113", "FM214", "MECH201", "CP2003", "RO2004", "RO3001", "CP3102", "RO3002", "RO3003", "RO4102"]
+      },
+      {
+        id: "BIOMED_COMP",
+        title: "Bioinformatics & MedTech Systems Engineer",
+        icon: "🧬",
+        track: "BSE",
+        summary: "Combines multi-omics bioinformatics, microfluidic biosensors, medical imaging, and computational modeling for healthcare.",
+        core_skills: [0, 8, 13, 14, 15],
+        core_courses: ["FM119", "FM123", "BE2001", "BE2002", "BE2006", "BE3001", "BE3002", "BE3003", "BE3007", "BE4102"]
+      },
+      {
+        id: "TECH_PM",
+        title: "AI / Tech Product Manager & Founder",
+        icon: "🚀",
+        track: "ETHUM",
+        summary: "Leads human-centered product discovery, AI product strategy, go-to-market execution, and deep-tech startup creation.",
+        core_skills: [0, 9, 17, 18, 19],
+        core_courses: ["FM102", "IL122", "IL213", "AIPD201", "ET2001", "ET2002", "ET3001", "ET3002", "BU3002", "ET3101"]
+      },
+      {
+        id: "STRAT_CONSULT",
+        title: "Strategy, Finance & Policy Consultant",
+        icon: "💼",
+        track: "DSEB",
+        summary: "Advises organizations and governments using game theory, corporate finance, behavioral economics, and data storytelling.",
+        core_skills: [2, 8, 9, 17, 19],
+        core_courses: ["FM133", "ICE2", "BU2001", "EC3002", "EC2002", "BU3001", "EC3101", "BU3003", "EC3104", "DS3004"]
+      },
+      {
+        id: "RD_FELLOW",
+        title: "Interdisciplinary R&D / Research Fellow",
+        icon: "🔬",
+        track: "FOUND",
+        summary: "Prepares for Ph.D. programs and frontier R&D labs through mathematical modeling, scientific computing, and research capstones.",
+        core_skills: [0, 3, 7, 8, 19],
+        core_courses: ["FM116", "FM133", "FM211", "FM217", "AI3011", "RO2004", "BE3003", "AI3105", "SCICOMM", "AI4102"]
+      }
+    ];
+
+    function selectCPCTargetRole(roleId) {
+      const sel = document.getElementById('cpc-target-role-select');
+      if (sel) sel.value = roleId;
+      renderCPCCareerMatcher();
+    }
+
+    function renderCPCCareerMatcher() {
+      const listEl = document.getElementById('cpc-bottom-up-list');
+      const panelEl = document.getElementById('cpc-top-down-panel');
+      if (!listEl || !panelEl) return;
+
+      const targetRoleId = document.getElementById('cpc-target-role-select')?.value || 'ML_ENG';
+
+      const roleEvals = CPC_CAREER_ROLES.map(role => {
+        const activeRoleCourses = role.core_courses.filter(cid => COURSE_MAP[cid]);
+        const takenCourses = activeRoleCourses.filter(cid => selectedPlanSet.has(cid));
+        const missingCourses = activeRoleCourses.filter(cid => !selectedPlanSet.has(cid));
+
+        const skillBreakdown = role.core_skills.map(sIdx => {
+          const sk = APP_DATA.skills_matrix[sIdx];
+          if (!sk) return { name: 'Competency', lvl: 0, covered: false };
+          let maxL = 0;
+          sk.courses.forEach(cid => {
+            if (selectedPlanSet.has(cid) && COURSE_MAP[cid]) {
+              const s = Math.min(6, Math.max(0, COURSE_MAP[cid].sem - 1));
+              if (sk.levels[s] > maxL) maxL = sk.levels[s];
+            }
+          });
+          return { name: sk.skill, lvl: maxL, covered: maxL >= 3 };
+        });
+
+        const coveredCount = skillBreakdown.filter(x => x.covered).length;
+        const totalComp = skillBreakdown.length;
+        const missingCompCount = totalComp - coveredCount;
+
+        return {
+          role,
+          coveredCount,
+          totalComp,
+          missingCompCount,
+          takenCourses,
+          missingCourses,
+          skillBreakdown
+        };
+      });
+
+      const sortedRoles = [...roleEvals].sort((a, b) => b.coveredCount - a.coveredCount || b.takenCourses.length - a.takenCourses.length);
+
+      listEl.innerHTML = sortedRoles.map(item => {
+        const isSelected = item.role.id === targetRoleId;
+        const allCovered = item.missingCompCount === 0;
+        return `
+          <div onclick="selectCPCTargetRole('${item.role.id}')" class="p-2.5 rounded-lg border cursor-pointer transition ${isSelected ? 'bg-white border-teal-500 ring-2 ring-teal-500/30 shadow-sm' : 'bg-white/80 hover:bg-white border-slate-200'}">
+            <div class="flex items-center justify-between gap-2">
+              <div class="text-xs font-bold text-slate-900">${item.role.icon} ${item.role.title}</div>
+              <span class="text-[11px] font-extrabold px-2 py-0.5 rounded ${allCovered ? 'bg-emerald-100 text-emerald-800' : 'bg-teal-100 text-teal-900'}">
+                ${item.coveredCount} / ${item.totalComp} Competencies
+              </span>
+            </div>
+            <div class="text-[10px] text-slate-500 mt-1 flex justify-between">
+              <span>${item.takenCourses.length} of ${item.takenCourses.length + item.missingCourses.length} recommended courses in plan</span>
+              <span class="font-semibold ${item.missingCompCount > 0 ? 'text-rose-700' : 'text-emerald-700'}">
+                ${item.missingCompCount > 0 ? item.missingCompCount + ' Gap(s)' : '✓ Covered'}
+              </span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const activeEval = roleEvals.find(x => x.role.id === targetRoleId) || sortedRoles[0];
+      const r = activeEval.role;
+
+      panelEl.innerHTML = `
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 pb-2.5">
+          <div>
+            <div class="text-[10px] font-bold uppercase tracking-wider text-teal-700">Role Competency Breakdown (Covered vs. Missing)</div>
+            <h4 class="text-sm font-extrabold text-slate-900 mt-0.5">${r.icon} ${r.title}</h4>
+            <p class="text-[11px] text-slate-600 mt-0.5">${r.summary}</p>
+          </div>
+          <div class="text-right shrink-0">
+            <div class="text-base font-extrabold ${activeEval.missingCompCount === 0 ? 'text-emerald-700' : 'text-teal-800'}">
+              ${activeEval.coveredCount} / ${activeEval.totalComp} Covered
+            </div>
+            <div class="text-[10px] font-bold text-slate-500">${activeEval.missingCompCount} Missing Competency Gap(s)</div>
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-slate-500">Core Competencies for ${r.title} (Target: M3 Practitioner or M4 Mastery)</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
+            ${activeEval.skillBreakdown.map(sb => `
+              <div class="px-2.5 py-1.5 rounded bg-white border ${sb.covered ? 'border-emerald-200' : 'border-rose-300 bg-rose-50/30'} flex items-center justify-between text-xs">
+                <span class="font-medium text-slate-800 truncate pr-2">${sb.name}</span>
+                <span class="text-[10px] font-bold px-1.5 py-0.5 rounded shrink-0 ${sb.lvl >= 4 ? 'bg-slate-900 text-white' : sb.lvl === 3 ? 'bg-teal-600 text-white' : 'bg-rose-100 text-rose-800'}">
+                  ${sb.lvl >= 4 ? '✓ Covered (M4)' : sb.lvl === 3 ? '✓ Covered (M3)' : sb.lvl > 0 ? 'Gap (M' + sb.lvl + ')' : 'Missing (0)'}
+                </span>
+              </div>
+            `).join('')}
+          </div>
+        </div>
+
+        <div class="space-y-1.5">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-rose-700">
+            ${activeEval.missingCourses.length === 0 ? '✅ All Recommended Role Courses Are in Your Plan' : `Recommended Electives to Close Gaps (${activeEval.missingCourses.length} Not Yet in Plan)`}
+          </div>
+          <div class="flex flex-wrap gap-1.5">
+            ${activeEval.missingCourses.length === 0
+              ? `<span class="text-xs text-emerald-800 bg-emerald-50 border border-emerald-200 px-2.5 py-1 rounded">Your current degree plan includes all recommended courses for this role.</span>`
+              : activeEval.missingCourses.map(cid => {
+                  const c = COURSE_MAP[cid];
+                  if (!c) return '';
+                  return `
+                    <button onclick="toggleCourseInStudentPlan('${c.id}')" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-white hover:bg-teal-50 text-slate-900 border border-teal-400 shadow-sm flex items-center gap-1.5 transition" title="Click to add ${c.title} to your degree plan">
+                      <span class="text-teal-700 font-extrabold">+ Add</span>
+                      <span><strong>${c.code}</strong> · ${c.title} <span class="text-[10px] text-slate-500">(Sem ${c.sem})</span></span>
+                    </button>
+                  `;
+                }).join('')}
+          </div>
+        </div>
+
+        <div class="pt-2 border-t border-slate-200">
+          <div class="text-[10px] font-bold uppercase tracking-wider text-emerald-700 mb-1">Role-Aligned Courses Already in Your Plan (${activeEval.takenCourses.length})</div>
+          <div class="flex flex-wrap gap-1">
+            ${activeEval.takenCourses.map(cid => {
+              const c = COURSE_MAP[cid];
+              return c ? `<span class="text-[10px] font-semibold px-2 py-0.5 rounded bg-emerald-100 text-emerald-900">${c.code} · ${c.title} (S${c.sem})</span>` : '';
+            }).join('')}
+          </div>
+        </div>
+      `;
+    }
+
+    function exportGraphJSON() {
+      const blob = new Blob([JSON.stringify(APP_DATA, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'plaksha_curriculum_knowledge_graph_v2_1.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Exported plaksha_curriculum_knowledge_graph_v2_1.json');
+    }
+
+    function exportChangeDiffJSON() {
+      const { clashes, orphans } = computeLiveTopologicalAudit();
+      const payload = {
+        exported_at: new Date().toISOString(),
+        total_mutations: MUTATION_LOG.length,
+        mutations: MUTATION_LOG,
+        active_sequencing_clashes: clashes,
+        orphaned_prerequisites: orphans,
+        courses_count_before: BASELINE_DATA.courses.length,
+        courses_count_after: APP_DATA.courses.length
+      };
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'plaksha_curriculum_change_diff_report.json';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Exported plaksha_curriculum_change_diff_report.json');
+    }
+
+    function exportMatrixCSV() {
+      const headers = ['Course_ID', 'Code', 'Title', 'Current_Sem', 'Track', 'Credits', 'Blooms_Level_Inferred', 'Explicit_Prereqs', 'Implicit_Prereqs_Inferred', 'Mutation_Status'];
+      const rows = [headers.join(',')];
+      APP_DATA.courses.forEach(c => {
+        const vals = [
+          c.id, c.code, c.title, c.sem, c.track, c.credits, BLOOM_SHORT[c.bloom] || c.bloom,
+          (c.explicit_prereqs || []).join('; '), (c.implicit_prereqs || []).join('; '), c._mutated || 'Baseline'
+        ].map(v => `"${String(v || '').replace(/"/g, '""')}"`);
+        rows.push(vals.join(','));
+      });
+      const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'plaksha_curriculum_catalog_v2_1.csv';
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+      showToast('Exported plaksha_curriculum_catalog_v2_1.csv');
+    }
+
+    function refreshAllViews() {
+      rebuildGraphIndices();
+      renderMapColumns();
+      renderSpiralsTab();
+      renderAuditFindings();
+      renderSkillsTab();
+      renderCollabBridges();
+      renderRippleDiffStudio();
+      renderStudentPathwaySandbox();
+    }
+
+    window.addEventListener('resize', () => {
+      if (activeTab === 'map') drawMapEdges();
+    });
+
+    window.onload = function() {
+      applyUIConfigDOM();
+      populateMutationDropdowns();
+      refreshAllViews();
+      renderCourseInspector(null);
+    };
+  </script>
+</body>
+</html>

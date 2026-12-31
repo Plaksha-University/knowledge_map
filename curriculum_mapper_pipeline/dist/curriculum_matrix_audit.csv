@@ -1,0 +1,102 @@
+Course_ID,Code,Title,Semester,All_Sem_Folders,Track,Credits,Instructor,Blooms_Level,Explicit_Prereqs,Implicit_Prereqs,Ghost_Prereqs,Tools_Skills,Audit_Flags
+FM116,FM116,Advanced Calculus,1,Sem 1,FOUND,4 (3-0-1),"Dr. Suresh Kumar, Dr. Amith K Shastri",L1-L2,,,High School Calculus,Python; Mathematical Visualization,Referenced as 'Engineering Maths in Action' or 'FM-116' in upper-level syllabi; standardize naming across catalog.
+FM111,FM111,Computational Thinking & Programming,1,Sem 1,FOUND,4 (3-0-2),"Dr. Mayank Ratan Bhardwaj, CSAI Faculty",L1-L2,,,,Python; Git / GitHub; Jupyter,
+FM102,FM102,Design Thinking & Prototyping,1,Sem 1,FOUND,3 (1-0-4),Design & Makerspace Studio Faculty,L1-L2,,,,CAD / SolidWorks; Makerspace Fabrication; Python,
+FM119,FM119,Foundations of Living Systems,1,Sem 1,FOUND,3 (2-0-2),BSE Faculty Team,L1-L2,,,,Wet-Lab Microscopy; Molecular Assay Protocols,
+FM113,FM113,Foundations of the Physical World,1,Sem 1,FOUND,4 (3-0-2),Physics & Engineering Faculty,L1-L2,,,,MATLAB / Simulink; Oscilloscopes & Sensors,
+FM311,FM311,Reimagining Technology & Society,1,Sem 1,ETHUM,2 (2-0-0),Humanities & Social Sciences Faculty,L1-L2,,,,Policy & Case Analysis,
+FM121,FM121,Object-Oriented Programming & Data Structures,2,Sem 2,FOUND,4 (3-0-2),"Dr. Anupam Sobti, CSAI Faculty",L3-L4,,FM111; FM116,,C / C++; Python; Git,
+FM133,FM133,"Probability, Statistics & Data Visualization",2,Sem 2,FOUND,4 (3-0-2),DSEB & Math Faculty,L3-L4,,FM116; FM111,,Python; R & Stata; Matplotlib / Seaborn,
+FM123,FM123,Biological Systems & Biomaterials Lab,2,Sem 2,FOUND,3 (2-0-2),BSE Faculty Team,L1-L2,,FM119; FM116,,Wet-Lab Molecular Protocols; Python,
+FM117,FM117,"Makerspace, Electronics & Mechatronics Studio",2,Sem 2,FOUND,3 (1-0-4),RCPS & Makerspace Faculty,L3-L4,,FM113; FM111; FM102,,Arduino / ESP32; CAD & 3D Printing; Oscilloscopes,
+IL122,IL122,Innovation Lab & Grand Challenges I,2,Sem 2,ETHUM,3 (1-0-4),Entrepreneurship & Design Faculty,L3-L4,,FM102; FM311,,Field Research Toolkit; Systems Mapping,
+ICE2,ICE2,Personal & Persuasive Communication,2,Sem 2,ETHUM,2 (2-0-0),Communication & Writing Faculty,L1-L2,,FM311,,Narrative & Pitch Decks,
+FM126,FM126,Linear Algebra & Matrix Applications,2,Sem 2,FOUND,4 (3-1-0),Math & CSAI Faculty,L1-L2,,FM116; FM111,,Python; NumPy,
+FM128,FM128,Thermodynamics & Energy Systems,2,Sem 2,FOUND,3 (3-0-0),Mechanical & Energy Faculty,L1-L2,,FM113; FM116,,MATLAB / Simulink,
+HUM121,HUM121,Foundations of Economics & Human Behavior,2,Sem 2,ETHUM,3 (3-0-0),DSEB & Humanities Faculty,L1-L2,,FM311,,Policy & Economic Case Analysis,
+FM211,FM211,Numerical Methods & Optimization,3,Sem 3,FOUND,4 (3-0-2),Math & Optimization Faculty,L3-L4,FM116,FM126; FM111; FM121,,Python; NumPy / SciPy,
+FM217,FM217,Statistical Inference & Stochastic Modeling,3,Sem 3,FOUND,4 (3-0-2),DSEB & CSAI Faculty,L3-L4,,FM133; FM116; FM126,,Python; R & Stata,
+FM214,FM214,"Signals, Systems & Control Foundations",3,Sem 3,FOUND,4 (3-0-2),RCPS & ECE Faculty,L3-L4,FM116,FM113; FM126; FM117,,MATLAB / Simulink; Python,Duplicate syllabus file merged in Sem 3 folder.
+MECH201,MECH201,Mechanics of Rigid & Deformable Bodies,3,Sem 3,FOUND,4 (3-0-2),RCPS Mechanical Faculty,L3-L4,,FM113; FM116; FM117,,CAD / SolidWorks; MATLAB,
+IL213,IL213,Innovation Lab & Grand Challenges II (System Prototyping),3,Sem 3,ETHUM,3 (1-0-4),Innovation & Venture Studio Faculty,L3-L4,,IL122; FM117; ICE2,,Arduino / ESP32; CAD & 3D Printing; Field Testing,
+FM135,FM135,"Ethics, Philosophy & Policy in the Digital Age",3,Sem 3,ETHUM,2 (2-0-0),Humanities & Policy Faculty,L3-L4,,FM311; HUM121,,Ethical Impact Assessment,
+CS2001,CS2001,Discrete Mathematics & Logic,4,Sem 4,CSAI,4 (3-1-0),"Dr. Mayank Ratan Bhardwaj, Dr. Saeed Salehi",L1-L2,FM111,FM116,,Formal Mathematical Proofs; Python,"SEQUENCING INVERSION: Placed in Sem 4, but required as explicit prerequisite by FOCS201 and CS2022 in Sem 4. Should move to Sem 2."
+CS2022,CS2022,Design & Analysis of Algorithms,4,Sem 4,CSAI,4 (3-0-2),CSAI Algorithms Faculty,L3-L4,FM121; CS2001,FM116; FM211,,C / C++; Python,Explicitly requires CS2001 Discrete Math which is co-scheduled in Sem 4 (Sequencing Clash #1).
+FOCS201,FOCS201,Foundations of Computer Systems & Architecture,4,Sem 4,CSAI,4 (3-0-2),Dr. Anupam Sobti,L3-L4,FM121,FM117,,C / C++; Linux / GDB; RISC-V Simulator,
+AI3011,AI3011,Machine Learning & Pattern Recognition (MLPR),4,Sem 4,CSAI,4 (3-0-2),CSAI ML Faculty Team,L3-L4,FM121; FM133,FM211; FM126; FM217,,Python; Scikit-Learn; NumPy / Pandas,
+AIPD201,AIPD201,Software Engineering & AI Product Development,4,Sem 4,CSAI,4 (2-0-4),CSAI & Product Studio Faculty,L5-L6,FM121,FM102; IL213,,Python; React / FastAPI; Docker & Git; PostgreSQL,
+CS2024,CS2024,Database Management Systems,4,Sem 4,CSAI,4 (3-0-2),CSAI Systems Faculty,L3-L4,FM121,,,PostgreSQL / SQL; Python,
+DS3001,DS3001,Econometrics I (Causal & Cross-Sectional Analysis),4,Sem 4,DSEB,4 (3-0-2),DSEB Econometrics Faculty,L3-L4,FM133,FM217; FM126; HUM121,,R & Stata; Python,
+DS2004,DS2004,"Data Mining, Wrangling & Visualization at Scale",4,Sem 4,DSEB,4 (3-0-2),DSEB Data Science Faculty,L3-L4,FM133,FM121; FM217,,Python; Pandas / Plotly; SQL,
+EC3002,EC3002,Microeconomic Theory & Game Theory,4,Sem 4,DSEB,4 (3-1-0),DSEB Economics Faculty,L3-L4,FM116,FM133; HUM121; FM211,,Game-Theoretic Modeling; Python,
+BU2001,BU2001,Financial Accounting & Corporate Finance,4,Sem 4,DSEB,4 (3-0-1),DSEB Finance Faculty,L3-L4,FM133,HUM121,,Financial Modeling & DCF; Python / Excel,
+EC3004,EC3004,Monetary Economics & Financial Markets,5,Sem 5,DSEB,4 (3-0-1),DSEB Macroeconomics Faculty,L3-L4,EC2002,FM133; HUM121,,R & Stata; Macro-Financial Datasets,"SEQUENCING INVERSION: Scheduled in Sem 4, but explicitly requires EC2002 Macroeconomics which is scheduled in Sem 5 (Sequencing Clash #2)."
+DS2006,DS2006,Operations Research & Decision Modeling,4,Sem 4,DSEB,4 (3-0-2),DSEB Operations Faculty,L3-L4,FM211,FM133; FM126,,Python; Gurobi / PuLP; SciPy,
+CP2003,CP2003,"Microprocessors, Embedded Systems & IoT",4,Sem 4,RCPS,4 (3-0-2),RCPS Embedded Systems Faculty,L3-L4,FM117,FM121; FM214,,Embedded C / C++; STM32 / ESP32; Logic Analyzers,Same-semester duplicate syllabus file merged.
+RO2004,RO2004,"Robot Kinematics, Dynamics & Control",4,Sem 4,RCPS,4 (3-0-2),RCPS Robotics Faculty,L3-L4,MECH201,FM214; FM126; FM211,,ROS / Gazebo; MATLAB / Simulink; Python,
+CP2005,CP2005,Analog & Digital VLSI Circuits,4,Sem 4,RCPS,4 (3-0-2),RCPS Electronics Faculty,L3-L4,FM117,FM113; FM214,,Verilog / FPGA; SPICE Simulation,
+ME2002,ME2002,Fluid Mechanics & Thermal Transport,4,Sem 4,RCPS,4 (3-0-2),RCPS Thermo-Fluids Faculty,L3-L4,MECH201,FM116; FM128; FM211,,ANSYS Fluent / CFD; MATLAB; Wind Tunnel Lab,
+RO2006,RO2006,"Sensors, Instrumentation & Signal Conditioning",4,Sem 4,RCPS,3 (2-0-2),RCPS Instrumentation Faculty,L3-L4,FM117,FM214; FM133,,LabVIEW / Python; Oscilloscopes & DAQ; Arduino / ESP32,
+BE2001,BE2001,Molecular & Cellular Bioengineering,4,Sem 4,BSE,4 (3-0-2),BSE Core Faculty,L3-L4,FM119,FM123; FM133,,Wet-Lab PCR & Gel Electrophoresis; CRISPR Design Tools,
+BE2002,BE2002,Biological Transport Phenomena & Fluidics,4,Sem 4,BSE,4 (3-0-1),BSE Transport Faculty,L3-L4,FM123,FM116; FM128; MECH201,,MATLAB / Python; COMSOL Microfluidics,
+BE2006,BE2006,Biostatistics & Experimental Design in Life Sciences,4,Sem 4,BSE,4 (3-0-2),BSE & DSEB Faculty,L3-L4,FM133,FM119; FM217,,R & Bioconductor; Python,
+BE2008,BE2008,Biomechanics & Mechanobiology,4,Sem 4,BSE,3 (3-0-0),BSE Biomechanics Faculty,L3-L4,FM123,MECH201; FM116,,CAD / FEA; MATLAB; Motion Capture,
+ET2001,ET2001,Opportunity Recognition & Customer Discovery,4,Sem 4,ETHUM,3 (2-0-2),Entrepreneurship Faculty,L3-L4,,IL213; HUM121; ICE2,,Lean Canvas; Customer Discovery CRM,
+ET2002,ET2002,Technology Product Management & Roadmapping,4,Sem 4,ETHUM,3 (2-0-2),Product & Venture Faculty,L5-L6,,IL213; FM102; FM111,,Figma / Prototyping; Product Analytics; SQL,
+AI3001,AI3001,Deep Learning & Neural Networks,5,Sem 5; Sem 6,CSAI,4 (3-0-2),CSAI Deep Learning Faculty,L5-L6,AI3011,FM211; FM126; FM121,,PyTorch; Python; CUDA / GPU,Cross-semester dual listing (offered in both Sem 5 and Sem 6).
+AI3022,AI3022,Natural Language Processing & Large Language Models,5,Sem 5; Sem 6,CSAI,4 (3-0-2),CSAI NLP Faculty,L5-L6,AI3011,FM133; CS2022,,PyTorch; HuggingFace; Python,Cross-semester dual listing (offered in Sem 5 and Sem 6).
+CS3022,CS3022,Operating Systems & Distributed Concurrency,5,Sem 5,CSAI,4 (3-0-2),CSAI Systems Faculty,L3-L4,FOCS201,FM121; CS2022,,C / C++; Linux Kernel / xv6; POSIX Threads,
+CS3023,CS3023,Theory of Computation & Formal Languages,5,Sem 5,CSAI,4 (3-1-0),"Dr. Saeed Salehi, Theory Faculty",L3-L4,CS2001,CS2022; FM111,,Formal Proofs; Automata Simulators,
+CS3105,CS3105,Cryptography & Network Security,5,Sem 5,CSAI,4 (3-0-2),CSAI Security Faculty,L3-L4,FM121,CS2001; FOCS201; FM133,Computer Networks (CS2005),Python; OpenSSL / Wireshark; C++,"GHOST PREREQUISITE: Syllabus assumes prior coursework in Computer Networks, which is missing from the catalog."
+CS4101,CS4101,Applied Cryptography & Blockchain Systems,5,Sem 5,CSAI,4 (3-0-1),Visiting Web3 & Security Faculty,L3-L4,FM121,CS2001,,Solidity / Python; Cryptography Toolkit,CONTENT REDUNDANCY: ~70% overlap in Weeks 1-8 with CS3105 Cryptography & Network Security in the same semester.
+AI3005,AI3005,"Symbolic AI, Knowledge Graphs & Reasoning",5,Sem 5,CSAI,3 (2-0-2),CSAI Knowledge Systems Faculty,L3-L4,FM121,CS2001; AI3011; CS2024,,Python; RDF / Neo4j / Prolog; NetworkX,
+EC3001M,EC3001M,Econometrics II (Time-Series & Panel Data),5,Sem 5,DSEB,4 (3-0-2),DSEB Econometrics Faculty,L5-L6,DS3001,FM217; FM211,,R & Stata; Python,
+EC2002,EC2002,Macroeconomic Theory & Policy,5,Sem 5,DSEB,4 (3-1-0),DSEB Macroeconomics Faculty,L3-L4,FM133,HUM121; FM116,,R & Stata; Macro Policy Simulation,"SEQUENCING INVERSION: Scheduled in Sem 5, but required by EC3004 Monetary Economics in Sem 4. Should move to Sem 4."
+EC3101,EC3101,Behavioral Economics & Experimental Design,5,Sem 5,DSEB,4 (3-0-1),DSEB Behavioral Faculty,L3-L4,,FM133; HUM121; DS3001,,R & Stata; oTree / Experimental Platforms,
+BU3001,BU3001,Competitive Strategy & Industrial Organization,5,Sem 5,DSEB,4 (3-0-1),DSEB Strategy Faculty,L3-L4,BU2001,EC3002; ET2001,,Game Theory & Strategy; Financial Modeling,
+DS3101,DS3101,Bayesian Data Analysis & Probabilistic Programming,5,Sem 5,DSEB,4 (3-0-2),DSEB & CSAI Probabilistic ML Faculty,L5-L6,FM217,AI3011; FM133; FM116,,Python; PyMC / Stan; R,
+DS3003,DS3003,"Network Science, Graphs & Complex Systems",5,Sem 5,DSEB,4 (3-0-2),DSEB Complex Systems Faculty,L3-L4,FM133,FM121; FM126; DS2004,,Python; NetworkX / Gephi,
+BU3002,BU3002,Marketing Analytics & Consumer Intelligence,5,Sem 5,ETHUM,3 (2-0-2),DSEB Business Analytics Faculty,L3-L4,DS2004,FM133; ET2002,,Python; R & SQL; Tableau / Plotly,
+EC3006,EC3006,Development Economics & Impact Evaluation,5,Sem 5,DSEB,3 (3-0-0),DSEB Policy Faculty,L3-L4,,HUM121; IL213,,R & Stata; Survey & RCT Design,
+RO3001,RO3001,Linear & Nonlinear Control Systems,5,Sem 5,RCPS,4 (3-0-2),RCPS Control Faculty,L5-L6,,FM214; FM126; FM211,,MATLAB / Simulink; Python; Quanser Control Rigs,
+CP3102,CP3102,Real-Time Cyber-Physical Systems & Edge AI,5,Sem 5,RCPS,4 (3-0-2),RCPS CPS Faculty,L5-L6,,FM214; AI3011; FOCS201,,C / C++; FreeRTOS / Jetson; PyTorch / TensorRT,
+ME2001,ME2001,"CAD, Finite Element Analysis & Digital Manufacturing",5,Sem 5; Sem 6,RCPS,4 (2-0-4),RCPS Design & Manufacturing Faculty,L3-L4,MECH201,FM117; FM211,,SolidWorks / Fusion 360; ANSYS FEA; CNC & 3D Printing,Cross-semester dual listing (offered in Sem 5 and Sem 6).
+CP3004,CP3004,"Power Electronics, Electric Drives & Smart Grids",5,Sem 5,RCPS,4 (3-0-2),RCPS Energy & Drives Faculty,L3-L4,FM214,FM117; FM128,,MATLAB / Simulink; PLECS / SPICE; Motor Drive Testbench,
+BE3001,BE3001,"Bioinformatics, Genomics & Network Medicine",5,Sem 5,BSE,4 (3-0-2),BSE Computational Biology Faculty,L5-L6,BE2001; BE2006,BE2006; FM121; AI3011,,Python & R; BLAST / Bioconductor; Cytoscape,
+BE3002,BE3002,"Biosensors, Bioinstrumentation & Microfluidics",5,Sem 5,BSE,4 (3-0-2),BSE MedTech Faculty,L5-L6,BE2002,FM214; FM117; RO2006,,Microfluidics & Biosensors; CAD / PDMS Fabrication; MATLAB / Python,Same-semester duplicate syllabus file merged.
+BE3101,BE3101,Bioprocess Engineering & Synthetic Biology,5,Sem 5,BSE,4 (3-0-2),BSE Bioprocess Faculty,L3-L4,BE2001,BE2002; FM128,,Wet-Lab Bioreactors; COBRApy / Metabolic Modeling,
+ET3001,ET3001,"Venture Finance, Term Sheets & Entrepreneurial Strategy",5,Sem 5,ETHUM,3 (3-0-0),Venture & Finance Faculty,L3-L4,,ET2001; BU2001,,Cap Table & Financial Simulators; Excel / Python,
+ET3002,ET3002,Startup Studio I: MVP Build & Market Validation,5,Sem 5,ETHUM,4 (1-0-6),Founders-in-Residence & Venture Faculty,L5-L6,,ET2001; ET2002; IL213,,Full-Stack / Hardware MVP Stack; Product Analytics,
+ET3005,ET3005,"Technology Policy, AI Governance & Law",4,Sem 4,ETHUM,3 (3-0-0),Policy & Law Faculty,L3-L4,,FM135; HUM121,,Regulatory & Policy Drafting,
+AI3103,AI3103,Computer Vision & 3D Scene Understanding,6,Sem 5; Sem 6,CSAI,4 (3-0-2),"Dr. Saumya Jetley, CSAI Vision Faculty",L5-L6,AI3011,FM126; AI3001; FM214,,PyTorch; OpenCV; Python; CUDA / GPU,Cross-semester dual listing (offered in Sem 5 and Sem 6).
+AI3105,AI3105,Reinforcement Learning & Sequential Decision Making,6,Sem 6; Sem 7,CSAI,4 (3-0-2),CSAI RL & Control Faculty,L5-L6,AI3011,FM217; AI3001; FM211; RO3001,,PyTorch; Gymnasium / MuJoCo; Python,Cross-semester dual listing (offered in Sem 6 and Sem 7).
+CS3004,CS3004,"Parallel, GPU & High-Performance Computing",6,Sem 6,CSAI,4 (3-0-2),CSAI Systems & HPC Faculty,L5-L6,FOCS201,CS2022; CS3022; FM126,,CUDA / GPU; C / C++; OpenMP / MPI; PyTorch,
+CS3026,CS3026,Compiler Design & Programming Languages,6,Sem 6,CSAI,4 (3-0-2),CSAI PL & Compilers Faculty,L3-L4,FOCS201,CS3023; CS2022,,C / C++; LLVM / ANTLR,
+AI3108,AI3108,Graph Neural Networks & Geometric Deep Learning,6,Sem 6,CSAI,3 (2-0-2),CSAI Geometric ML Faculty,L5-L6,AI3011,CS2022; AI3001; DS3003; BE3001,,PyTorch Geometric; Python; NetworkX,
+DS3002,DS3002,Causal Inference & Policy Machine Learning,6,Sem 6,DSEB,4 (3-0-2),DSEB Causal ML Faculty,L5-L6,EC3001M,AI3011; EC3001M; FM217,,Python (DoWhy / EconML); R & Stata,
+DS3004,DS3004,"Quantitative Finance, Derivatives & Algorithmic Trading",6,Sem 6; Sem 7,DSEB,4 (3-0-2),DSEB Quant Finance Faculty,L5-L6,BU3001,FM217; EC3001M; FM211,,Python; R; Quant Backtesting Engines,Cross-semester dual listing (offered in Sem 6 and Sem 7).
+BU3003,BU3003,"Supply Chain Analytics, Pricing & Revenue Management",6,Sem 6,DSEB,4 (3-0-1),DSEB Operations & Strategy Faculty,L3-L4,,EC3002; BU2001,,Python; Gurobi / Or-Tools,
+EC3104,EC3104,"Mechanism Design, Auctions & Market Design",6,Sem 6,DSEB,4 (3-0-0),DSEB Economic Theory Faculty,L5-L6,,,,Game Theory & Mechanism Design; Python,
+DS3106,DS3106,"Spatial Data Science, GIS & Climate Econometrics",6,Sem 6,DSEB,3 (2-0-2),DSEB & Sustainability Faculty,L3-L4,,,,Python (GeoPandas); R & QGIS,
+RO3002,RO3002,"Autonomous Mobile Robotics, SLAM & Navigation",6,Sem 6; Sem 7,RCPS,4 (3-0-2),RCPS Autonomous Systems Faculty,L5-L6,RO3001; CP3102,,,ROS 2 / Gazebo; Python & C++; LiDAR & TurtleBot Hardware,Cross-semester dual listing (offered in Sem 6 and Sem 7).
+RO3003,RO3003,Mechatronic System Design & Precision Actuation,6,Sem 6,RCPS,4 (2-0-4),RCPS Mechatronics Faculty,L5-L6,RO3001; CP3102,,,CAD / SolidWorks; KiCad / Altium PCB; Embedded C++,
+CP3001,CP3001,Digital Signal Processing & Wireless Communications,6,Sem 6,RCPS,4 (3-0-2),RCPS Communications & DSP Faculty,L3-L4,RO3001; CP3102,,,MATLAB / Simulink; C / C++; SDR Hardware,
+RO3103,RO3103,"Aerial Robotics, Drones & Flight Control",6,Sem 6,RCPS,3 (2-0-2),RCPS Aerial Systems Faculty,L3-L4,,,,ROS / PX4; MATLAB / Simulink; Drone Flight Arena,
+BE3003,BE3003,Systems Biology & Mathematical Physiology,6,Sem 6,BSE,4 (3-0-2),BSE Systems Biology Faculty,L5-L6,BE2001,,,Python; MATLAB; COPASI / SBML,
+BE3007,BE3007,"Medical Imaging, Image Processing & Diagnostics",6,Sem 6,BSE,4 (3-0-2),BSE & CSAI Medical Imaging Faculty,L3-L4,BE2002,,,Python; PyTorch / MONAI; MATLAB,
+BE3009,BE3009,"Biomaterials, Tissue Engineering & Regenerative Medicine",6,Sem 6,BSE,3 (2-0-2),BSE Biomaterials Faculty,L3-L4,BE2001,,,3D Bioprinting; Wet-Lab Cell Culture; Biomaterial Testing,
+BE3105,BE3105,Neuroengineering & Brain-Machine Interfaces,6,Sem 6; Sem 7,BSE,3 (2-0-2),BSE & RCPS Neuroengineering Faculty,L3-L4,BE2001,,,Python; MATLAB; EEG / OpenBCI Hardware,Cross-semester dual listing (offered in Sem 6 and Sem 7).
+ET3101,ET3101,"Startup Studio II: Scaling, Operations & Investor Readiness",6,Sem 6,ETHUM,4 (1-0-6),Venture Studio & Industry Mentors,L5-L6,,,,Venture Operations Stack; Financial & Growth Dashboards,
+ET3102,ET3102,"Design for Sustainability, Circular Economy & Net-Zero",6,Sem 6,ETHUM,3 (2-0-2),Sustainability & Design Faculty,L3-L4,,,,LCA Modeling Software; Systems Mapping,
+SCICOMM,SCICOMM,"Scientific Writing, Research Methodology & Grantcraft",6,Sem 6,ETHUM,2 (2-0-0),Research & Communication Faculty,L3-L4,,,,LaTeX; Zotero / Reference Managers,Same-semester duplicate syllabus file merged.
+CS4103,CS4103,"Machine Learning Systems, MLOps & Edge Deployment",7,Sem 7,CSAI,4 (3-0-2),CSAI ML Systems Faculty,L5-L6,AI3001,,,PyTorch; CUDA / TensorRT; Docker / Kubernetes,
+AI4101,AI4101,"Responsible, Explainable & Trustworthy AI",7,Sem 7,CSAI,3 (3-0-0),CSAI & Policy Faculty,L5-L6,AI3011,,,Python; PyTorch; SHAP / Fairlearn,
+CS4102,CS4102,"Cloud Computing, Distributed Systems & SDN",7,Sem 6; Sem 7,CSAI,4 (3-0-2),CSAI Distributed Systems Faculty,L5-L6,CS3022,,Computer Networks (CS2005),Go / C++ / Python; AWS / Azure; Kubernetes,Cross-semester dual listing (Sem 6 & Sem 7). Ghost Prerequisite: assumes Computer Networks.
+CS4104,CS4104,Quantum Computing & Quantum Information,7,Sem 7,CSAI,3 (3-0-0),Physics & CSAI Quantum Faculty,L3-L4,FM126,,,Python (Qiskit); Linear Algebra,
+DS4102,DS4102,"Capstone in Data Science, Economics & Decision Systems",7,Sem 7,DSEB,4 (1-0-6),DSEB All Faculty,L5-L6,DS3002,,,Python; R & Stata; SQL / Cloud,
+ME3001,ME3001,"Advanced Engineering Mechanics, Vibrations & Multi-Body Dynamics",7,Sem 7,RCPS,4 (3-0-2),RCPS Mechanics Faculty,L3-L4,MECH201,,,MATLAB / Simulink; ANSYS / Adams Multi-Body,"CRITICAL SEQUENCING INVERSION: Scheduled in Sem 7, but RO4102 (also in Sem 7) explicitly requires ME3001! Blocks 100% of strict RCPS major pathways until ME3001 is moved to Sem 5."
+RO4102,RO4102,"Humanoid, Legged & Bio-Inspired Robotics",7,Sem 7,RCPS,4 (3-0-2),RCPS Advanced Robotics Faculty,L5-L6,ME3001; RO3002; RO3003,,,ROS 2 / Isaac Gym; C++ & Python; MPC Solvers,Requires ME3001 which is co-scheduled in Sem 7 (Sequencing Clash #3).
+RO4104,RO4104,Cyber-Physical Systems & Autonomous Robotics Capstone,7,Sem 7,RCPS,4 (1-0-6),RCPS All Faculty,L5-L6,CP3001,,,ROS 2; Embedded C++; CAD & PCB Fabrication,
+BE4102,BE4102,"Computational Drug Discovery, Structural Biology & AI in Medicine",7,Sem 6; Sem 7,BSE,4 (3-0-2),BSE & CSAI AI-for-Science Faculty,L5-L6,BE3001,,,Python; PyTorch; RDKit / GROMACS / PyMOL,Cross-semester dual listing (Sem 6 and Sem 7).
+BE4101,BE4101,Translational Bioengineering & MedTech Capstone,7,Sem 7,BSE,4 (1-0-6),BSE All Faculty & Clinical Mentors,L5-L6,BE3002,,,Biosensors & Microfluidics; Wet-Lab & CAD; Clinical Validation,
+AI4102,AI4102,Interdisciplinary Grand Challenge & B.Tech Thesis Capstone,7,Sem 6; Sem 7,ETHUM,6 (0-0-12),All Plaksha Faculty Advisors,L5-L6,,,,Full Domain Research Stack; LaTeX,Cross-semester dual listing (Sem 6 & 7) + duplicate file merged.

@@ -1,0 +1,3 @@
+[build]
+  publish = "."
+  command = "echo 'Static bundle ready — serving index.html'"

@@ -1,0 +1,6 @@
+{
+  "version": 2,
+  "name": "plaksha-curriculum-knowledge-map",
+  "cleanUrls": true,
+  "rewrites": [{ "source": "/", "destination": "/index.html" }]
+}

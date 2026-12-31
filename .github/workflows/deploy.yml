@@ -1,0 +1,65 @@
+name: Update Branch Preview on GitHub Pages
+
+on:
+  push:
+    branches:
+      - "v2.0-full-baseline"
+      - "v2.1-usertesting"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: "gh-pages-preview-${{ github.ref_name }}"
+  cancel-in-progress: false
+
+jobs:
+  rebuild-and-publish-preview:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout branch
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install pipeline dependencies
+        run: |
+          python -m pip install --upgrade pip
+          if [ -f "requirements.txt" ]; then pip install -r requirements.txt; fi
+
+      - name: Rebuild HTML from 5-Stage Pipeline
+        run: |
+          if [ -f "curriculum_mapper_pipeline/run_pipeline.py" ]; then
+            python curriculum_mapper_pipeline/run_pipeline.py --skip-extract --output curriculum_mapper_pipeline/dist
+            mkdir -p preview_out
+            cp curriculum_mapper_pipeline/dist/plaksha_curriculum_knowledge_map.html preview_out/index.html
+          else
+            mkdir -p preview_out
+            cp index.html preview_out/index.html
+          fi
+
+      - name: Resolve preview subfolder
+        id: target
+        run: |
+          if [ "${{ github.ref_name }}" = "v2.0-full-baseline" ]; then
+            echo "dir=v2-0-full" >> "$GITHUB_OUTPUT"
+          elif [ "${{ github.ref_name }}" = "v2.1-usertesting" ]; then
+            echo "dir=v2-1-usertesting" >> "$GITHUB_OUTPUT"
+          else
+            echo "dir=preview-${{ github.ref_name }}" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Publish only this branch's subfolder to gh-pages (main untouched)
+        uses: peaceiris/actions-gh-pages@v4
+        with:
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          publish_branch: gh-pages
+          publish_dir: ./preview_out
+          destination_dir: ${{ steps.target.outputs.dir }}
+          keep_files: true
+          enable_jekyll: false
+          commit_message: "Update preview ${{ steps.target.outputs.dir }} from ${{ github.ref_name }} (${{ github.sha }})"
